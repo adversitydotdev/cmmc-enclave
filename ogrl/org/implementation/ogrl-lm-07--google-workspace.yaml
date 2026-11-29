@@ -2,24 +2,35 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.google-workspace.ogrl-lm-07
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.google-workspace
 control_ref: control--ogrl-lm-07
 external_references:
+  - source: "FedRAMP Marketplace, Google Workspace (High)"
+    description: >-
+      supports: Workspace audit log writers synchronize clocks per
+      FedRAMP AU-8
+    url: "https://marketplace.fedramp.gov/products/F1206081364"
   - source: >-
       Google Workspace CMMC L2 guide, AU.L2-3.3.7 (Google, p.89)
+    description: >-
+      supports: Google is responsible for Workspace 3.3.7 clock sync
+      with no customer configuration
     url: "https://services.google.com/fh/files/misc/google_workspace_cmmc_implementation_guide_2025.pdf#page=89"
   - source: Google Public NTP
+    description: >-
+      supports: Google's public time service (not named in the
+      guide)
     url: "https://developers.google.com/time"
 narrative: >
-  Google generates Workspace audit record timestamps from its own
-  clocks synchronized to Google's time service (guide: Google
-  responsible for all three 3.3.7 parts; no Workspace feature to
-  configure). Reports API events carry UTC timestamps and the
-  collector archives each record unchanged as JSON Lines. Test:
-  manual evidence (sample archived Reports record with a UTC time).
-  The guide does not name the time source; Google's public time
-  service is documented separately.
+  Google generates Workspace audit record timestamps from clocks
+  synchronized under FedRAMP AU-8 on the authorized boundary; the
+  FedRAMP authorization is the evidence for the managed Reports API
+  writers. Reports API events carry UTC timestamps and the collector
+  archives each record unchanged as JSON Lines. Test: manual
+  evidence (sample archived Reports record with a UTC time) plus
+  annual review of the Google Workspace FedRAMP High authorization
+  listing.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: subservice
 status: implemented
