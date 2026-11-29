@@ -25,13 +25,13 @@ variable "fathom_bootstrap_admin_emails" {
 variable "fathom_ref" {
   description = "Fathom commit SHA for deploy/aws/template.yaml."
   type        = string
-  default     = "7db744e6bfadc90003202f15829357d26d6b65bb"
+  default     = "396166f54fee312f45ade424f4dd4be1c1077282"
 }
 
 variable "fathom_template_sha256" {
   description = "sha256 of the template at fathom_ref."
   type        = string
-  default     = "482085d875250b65a3eaa7e033b68b0afab43c61ec069acdfb96b686d64b0c25"
+  default     = "d6c6a90bc74deacf6d06955de6d35a7a6c01677653e6ef93cce6355811637cec"
 }
 
 variable "fathom_enable_services" {
@@ -105,6 +105,9 @@ module "fathom" {
   bootstrap_admin_emails       = var.fathom_bootstrap_admin_emails
 
   seed_bundle_uri = try(module.fathom_seed[0].bundle_uri, "") # fathom_seed.tf
+
+  log_retention_days  = module.logging.cloudwatch_log_retention_days
+  log_destination_arn = module.logging.fathom_log_destination_arn
 }
 
 output "fathom_vpc_id" {

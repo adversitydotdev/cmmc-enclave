@@ -162,6 +162,8 @@ resource "aws_cloudformation_stack" "fathom" {
     PublicUrl               = var.public_url
     ApiImageTag             = var.api_image_tag
     WebImageTag             = var.web_image_tag
+    LogRetentionDays        = tostring(var.log_retention_days)
+    RdsLogExports           = local.bool[var.rds_log_exports]
 
     # Sign-in through Google Workspace (fathom#22); empty issuer leaves OIDC off.
     OidcProviderName          = var.oidc_provider_name
@@ -200,11 +202,8 @@ resource "aws_cloudformation_stack" "fathom" {
   }
 }
 
-# The template has no VpcId output, so find the VPC by the tag CloudFormation puts on it.
 data "aws_vpc" "fathom" {
-  tags = {
-    "aws:cloudformation:stack-name" = aws_cloudformation_stack.fathom.name
-  }
+  id = aws_cloudformation_stack.fathom.outputs["VpcId"]
 }
 
 # 3.3.1, 3.14.6 flow logs, all traffic, to the log archive bucket.
