@@ -113,6 +113,23 @@ data "aws_iam_policy_document" "fathom" {
     ]
     resources = ["*"] # ECS task and service ARNs are not known here; account is dedicated to Fathom.
   }
+
+  statement {
+    sid    = "DenyStartSessionOnCuiInstances"
+    effect = "Deny"
+    actions = [
+      "ssm:StartSession",
+    ]
+    resources = [
+      "arn:${local.partition}:ec2:*:*:instance/*",
+      "arn:${local.partition}:ssm:*:*:document/*",
+    ]
+    condition {
+      test     = "StringEquals"
+      variable = "ssm:resourceTag/cui"
+      values   = ["true"]
+    }
+  }
 }
 
 resource "aws_ssoadmin_permission_set_inline_policy" "fathom" {
@@ -202,5 +219,6 @@ resource "aws_ssoadmin_account_assignment" "this" {
     aws_ssoadmin_managed_policy_attachment.fathom,
     aws_ssoadmin_permission_set_inline_policy.fathom,
     aws_ssoadmin_permission_set_inline_policy.logging_admin,
+    aws_ssoadmin_permission_set_inline_policy.deny_cui_session_admin,
   ]
 }

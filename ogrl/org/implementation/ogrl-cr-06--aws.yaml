@@ -43,13 +43,15 @@ narrative: >
   relying on it (#46). ECR and Secrets Manager have no FIPS
   PrivateLink service but carry no CUI. CloudWatch Logs and SSM
   Session Manager also lack one and can carry CUI if applications
-  log it or admins open sessions on CUI hosts; that is the remaining
-  3.13.11 gap on AWS commercial, handled by keeping CUI out of logs
-  and sessions or recording it (SCOPE section 9, item 15). GovCloud
-  (ITAR tier) endpoints are FIPS by default. Test: terraform plan
-  assertion on provider config, a listener TLS policy check (custom
-  Config rule or manual evidence; the conformance pack has no ALB
-  TLS-policy rule), and the crypto inventory
+  log it or admins open sessions on CUI hosts. Terraform adds data
+  protection masking on workload application log groups, denies
+  ssm:StartSession on cui=true instances, and documents break-glass
+  (SCOPE section 9, item 15; workload_cui_path and identity
+  modules). Workload application logs move to S3 over s3-fips in
+  #62. GovCloud (ITAR tier) endpoints are FIPS by default. Test:
+  terraform plan assertion on provider config, a listener TLS policy
+  check (custom Config rule or manual evidence; the conformance pack
+  has no ALB TLS-policy rule), and the crypto inventory
   (docs/crypto-inventory.csv). Certificates, all FIPS 140-3 and
   Active on the CMVP site as of 2026-11-24: AWS Key Management
   Service HSM #4884 (Level 3, sunset 2029-11-17) for KMS keys that

@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.organization.ogrl-lm-01
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.organization
 control_ref: control--ogrl-lm-01
 external_references:
@@ -16,10 +16,13 @@ narrative: >-
   and after significant changes or incidents, which updates the list
   (3.3.3). Evidence is the logged-events standard, the dated review
   record, and the resulting Terraform or runbook change. Policy
-  templates come with issue #20. The logged-event standard also
-  forbids CUI in log content (application logs and Session Manager
-  transcripts), because CloudWatch Logs and SSM have no FIPS
-  endpoint (3.13.11); the quarterly sample covers it.
+  templates come with issue #20. The logged-event standard forbids
+  CUI in application log content and Session Manager sessions on CUI
+  hosts, backed by a quarterly sample (3.13.11). Workload
+  application logs use data protection masking in CloudWatch as a
+  backstop until they ship to S3 over s3-fips (#62); infrastructure
+  and metadata logs may remain in CloudWatch without carrying CUI by
+  design.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
 status: planned

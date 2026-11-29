@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.organization.ogrl-cr-06
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.organization
 control_ref: control--ogrl-cr-06
 external_references:
@@ -20,12 +20,17 @@ narrative: >-
   #4884, AWS-LC #5595 and others, Nitro SSMAE #5310, Google
   BoringCrypto #4735; all FIPS 140-3, Active as of 2026-11-24,
   re-checked at each SSP review; Historical certificates are not
-  cited). A policy template follows in #20. It also owns the rule
-  that CUI stays out of application logs and SSM Session Manager
-  sessions on CUI hosts, which have no FIPS endpoint in commercial
-  regions, checked by a quarterly sample of log content (3.13.11,
-  3.3.1). Evidence is the inventory with certificate numbers and the
-  quarterly sample record.
+  cited). On AWS commercial, CloudWatch Logs and SSM Session Manager
+  have no FIPS PrivateLink path when they could carry CUI. The
+  company keeps CUI out of logs and sessions as the baseline (policy
+  and quarterly log-content sample), adds CloudWatch data protection
+  masking on workload application log groups as a backstop (not a
+  FIPS control), denies Session Manager on hosts tagged cui=true
+  with a documented break-glass path (docs/runbook/workload.md),
+  routes new workload application logs to S3 over s3-fips (#62), and
+  reserves GovCloud for the ITAR tier. Evidence is the inventory,
+  the quarterly sample record, and Terraform or runbook updates
+  after review.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
 status: planned
