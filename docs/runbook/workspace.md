@@ -442,7 +442,7 @@ Workspace is the IdP for AWS (D2). Steps alternate between AWS and Google Admin.
 
 **10.8 Break-glass.** Set a console password by hand with reset required, register 2 FIDO keys and store them apart, and seal root.
 
-**10.9 Yearly:** rotate the SCIM token before it expires; calendar reminder.
+**10.9 Yearly:** rotate the SCIM token before it expires (see `ogrl/procedure/scim-token-rotation.md`). After each rotation, record attestation evidence in Fathom on `ogrl-ac-20--organization` with `collected` set to the token issue date and `valid_until` one year later, then update exception `scim-bearer-replay` with a new one-year `expires` date.
 
 - OU: CUI and non-CUI OUs
 - Reqs: 3.1.1, 3.5.2, 3.5.3 (Identity Center MFA does not apply to external IdPs, so 2SV in section 5 carries it)

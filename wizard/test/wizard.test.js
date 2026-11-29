@@ -89,7 +89,9 @@ test("every question maps to a tfvar, OGRL param or checklist item that exists",
 });
 
 test("no question asks for a secret", () => {
+  const idAllowed = ["scim_token_owner"];
   for (const q of D.questions.questions) {
+    if (idAllowed.includes(q.id)) continue;
     assert.doesNotMatch(q.id + " " + q.type, /secret|password|passwd|token|private|credential/i, q.id);
   }
   const allowed = ["fathom_oidc_client_id"];

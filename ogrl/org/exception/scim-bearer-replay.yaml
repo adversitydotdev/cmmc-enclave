@@ -1,0 +1,20 @@
+type: exception
+id: exception--dev.adversity.cmmc-enclave.scim-bearer-replay
+spec_version: "0.2.0"
+created: "2026-11-29T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
+approver_ref: party--dev.adversity.cmmc-enclave.ssp-signer
+expires: "2027-11-29"
+implementation_ref: implementation--dev.adversity.cmmc-enclave.organization.ogrl-ac-20
+justification: >-
+  IAM Identity Center SCIM provisioning from Google Workspace uses a
+  static bearer token, not replay-resistant on its own. Scope:
+  user-provisioning channel only; no CUI transits SCIM. AWS issues
+  the token with a one-year lifetime; transport is TLS 1.2 or newer
+  only. Compensating controls: token stored only in Identity Center
+  and the Workspace SAML app auto-provisioning settings, annual
+  rotation in
+  procedure--dev.adversity.cmmc-enclave.scim-token-rotation, Fathom
+  evidence expiry alerting, and named owner {{ scim_token_owner }}.
+  Re-approve this exception at each rotation with a new expires
+  date.
