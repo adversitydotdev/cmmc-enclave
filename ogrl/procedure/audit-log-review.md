@@ -21,6 +21,14 @@ Carries out the Audit and Accountability Policy, statements 3, 5, and 6.
 5. Send findings to the security lead and affected system owners. Open an incident if warranted. After any incident, widen the scope for the next review.
 6. Close the ticket.
 
+## Monthly Meet hardware join review (when Meet hardware is in use)
+
+1. The named reviewer opens a ticket for the calendar month.
+2. Query archived Google Workspace Meet audit logs in the log archive for the month (application meet under workspace-audit/). Look for hardware join or admin join events that indicate remote activation against policy.
+3. Compare findings with the Meet hardware device inventory and the list of people who may administer Meet hardware.
+4. Note findings, or "none", with the date in the ticket. Unauthorized remote join attempts are incidents.
+5. Close the ticket. File the closed ticket or summary as evidence for control ogrl-vm-07.
+
 ## Quarterly content check
 
 1. Sample application logs and recent SSM session records on CUI hosts for CUI. Record the sample and result. Any hit is an incident.

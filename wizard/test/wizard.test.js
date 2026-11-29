@@ -53,6 +53,7 @@ const BASE = {
   fathom_certificate_arn: "",
   fathom_oidc_client_id: "1234567890-abc.apps.googleusercontent.com",
   fathom_bootstrap_admin_emails: "alice@acme-defense.com",
+  has_meet_hardware: true,
 };
 
 function ok(overrides) {
@@ -224,6 +225,18 @@ test("organization ac-10 and ac-16 link endpoints-mdm.md with description", () =
     assert.match(text, /endpoints-mdm\.md/);
     assert.match(text, /description:/);
   }
+});
+
+test("Meet hardware wizard rule: not-applicable when false, implemented when true", async () => {
+  const none = await core.buildFiles(ok({ has_meet_hardware: false }));
+  const gw = none["ogrl/org/implementation/ogrl-vm-07--google-workspace.yaml"];
+  assert.match(gw, /status: not-applicable/);
+  assert.match(gw, /no Google Meet hardware devices/);
+  const yes = await core.buildFiles(ok({ has_meet_hardware: true }));
+  const gwYes = yes["ogrl/org/implementation/ogrl-vm-07--google-workspace.yaml"];
+  assert.match(gwYes, /status: implemented/);
+  assert.match(gwYes, /monthly review/);
+  assert.match(gwYes, /Meet hardware join events/);
 });
 
 test("checklist: purchases, POA&M triggers, runbook link, no secrets asked", () => {

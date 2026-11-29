@@ -10,15 +10,18 @@ external_references:
     url: "https://services.google.com/fh/files/misc/google_workspace_cmmc_implementation_guide_2025.pdf#page=79"
   - source: Google Meet security and privacy
     url: "https://support.google.com/meet/answer/9852160"
-narrative: >
-  Google guide rates this shared. Meet hardware, if used, shows
-  in-use indicators, but an admin can remotely join a device to a
-  meeting from the Admin console and no setting disables that, so
-  the customer must prohibit it by policy and limit Meet hardware
-  admin roles. Our runbook sets the Meet camera and microphone
-  defaults and turns Meet hardware off unless needed. Test: manual
-  evidence (admin role list, Meet settings screenshots); the
-  remote-join gap has no setting to read.
+narrative: >-
+  Google guide rates this shared. Meet hardware shows in-use
+  indicators, but an admin can remotely join a device to a meeting
+  from the Admin console and no setting disables that, so the
+  customer must prohibit it by policy and limit Meet hardware admin
+  roles. The workspace audit collector archives Meet Reports API
+  events; the Audit Log Review Procedure requires a monthly review
+  of Meet hardware join events for unauthorized remote join. Our
+  runbook sets the Meet camera and microphone defaults and turns
+  Meet hardware off unless needed. Test: policy adoption, monthly
+  review record, and manual evidence (admin role list, Meet settings
+  screenshots).
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: shared
 status: implemented

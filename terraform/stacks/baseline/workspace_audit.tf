@@ -6,7 +6,7 @@ variable "workspace_admin_email" {
 variable "workspace_audit_applications" {
   description = "Reports API applications the collector pulls."
   type        = list(string)
-  default     = ["admin", "login", "drive", "token", "saml", "user_accounts", "groups", "mobile", "access_transparency"]
+  default     = ["admin", "login", "drive", "token", "saml", "user_accounts", "groups", "mobile", "access_transparency", "meet"]
 }
 
 # Runs in log_archive (bucket and logs key live there). Build the package first:

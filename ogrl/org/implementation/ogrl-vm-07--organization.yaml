@@ -17,9 +17,12 @@ narrative: >-
   joining Meet hardware to calls, because Workspace has no setting
   that blocks it (3.13.12, Google guide p.79). Devices show an
   in-use indicator to people in the room. Meet hardware stays off
-  unless needed, and settings are reviewed quarterly. Evidence is
-  the device inventory and quarterly review record. Written into the
-  Access Control and System and Communications Protection policies.
+  unless needed, and settings are reviewed quarterly. When Meet
+  hardware is in use, monthly review of archived Meet audit logs
+  follows the Audit Log Review Procedure. Evidence is the device
+  inventory, quarterly review record, and monthly Meet log review
+  when applicable. Written into the Access Control and System and
+  Communications Protection policies.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
 status: planned

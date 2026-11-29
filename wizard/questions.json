@@ -162,6 +162,15 @@
       "maps_to": [{"kind": "tfvar", "stack": "baseline", "name": "workspace_admin_email"}]
     },
     {
+      "id": "has_meet_hardware", "section": "workspace", "label": "Do you use Google Meet hardware (conference room devices)?",
+      "help": "No: the Google Workspace ogrl-vm-07 implementation row is not applicable. Yes: policy prohibits admin remote join; Meet audit logs are reviewed monthly.",
+      "type": "boolean", "required": true, "default": false,
+      "maps_to": [
+        {"kind": "ogrl_param", "param": "has_meet_hardware"},
+        {"kind": "checklist", "name": "has_meet_hardware"}
+      ]
+    },
+    {
       "id": "users", "section": "workspace", "label": "Users to create (optional)",
       "help": "One per line: email, given name, family name, cui or non_cui. Leave blank to leave existing users untouched (the default).",
       "type": "user_list", "required": false,

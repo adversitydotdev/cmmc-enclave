@@ -38,7 +38,7 @@ variable "admin_user_email" {
 variable "applications" {
   description = "Reports API applications to collect. Unavailable ones are skipped with a warning at run time."
   type        = list(string)
-  default     = ["admin", "login", "drive", "token", "saml", "user_accounts", "groups", "mobile", "access_transparency"]
+  default     = ["admin", "login", "drive", "token", "saml", "user_accounts", "groups", "mobile", "access_transparency", "meet"]
 }
 
 variable "schedule_expression" {
