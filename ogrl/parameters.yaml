@@ -75,6 +75,11 @@ parameters:
     type: string
     required: true
     example: Chief Information Security Officer
+  scim_token_owner:
+    label: SCIM token rotation owner
+    type: string
+    required: true
+    example: IT administrator
 
   cui_confidentiality:
     label: CUI confidentiality impact (FIPS 199)

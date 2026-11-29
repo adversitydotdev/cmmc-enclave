@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.organization.ogrl-ac-20
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.organization
 control_ref: control--ogrl-ac-20
 external_references:
@@ -19,8 +19,12 @@ narrative: >-
   and prohibits NTLMv1, LM, Telnet, unencrypted FTP, and basic
   authentication. The SCIM bearer token is a static secret sent only
   over TLS and rotated yearly, so it is not replay-resistant by
-  itself; the exception is recorded in the SSP. Evidence is the
-  account list and exception record.
+  itself; exception--dev.adversity.cmmc-enclave.scim-bearer-replay
+  records the waiver in the SSP, and
+  procedure--dev.adversity.cmmc-enclave.scim-token-rotation defines
+  rotation owned by {{ scim_token_owner }}. Evidence is the account
+  list, the exception record, and annual SCIM rotation attestation
+  in Fathom (collected date plus one-year valid until).
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
 status: planned

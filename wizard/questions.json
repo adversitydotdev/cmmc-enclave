@@ -147,6 +147,15 @@
       "maps_to": [{"kind": "tfvar", "stack": "workspace", "name": "impersonated_user_email"}]
     },
     {
+      "id": "scim_token_owner", "section": "workspace", "label": "SCIM token rotation owner",
+      "help": "Email or role title for who rotates the IAM Identity Center SCIM token each year. Blank: IT administrator (same party as the Terraform admin when you leave the default).",
+      "type": "string", "required": false,
+      "default": "IT administrator",
+      "validation": {"max_length": 120, "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} .,&'()/+@_-]*$", "pattern_message": "Letters, digits, spaces and . , & ' ( ) / + @ _ - only; start with a letter or digit."},
+      "example": "IT administrator",
+      "maps_to": [{"kind": "ogrl_param", "param": "scim_token_owner"}]
+    },
+    {
       "id": "workspace_audit_admin_email", "section": "workspace", "label": "Audit collector admin email",
       "help": "Admin the Workspace audit collector impersonates. Blank: same as the Terraform admin.",
       "type": "email", "required": false, "fallback_to": "workspace_admin_email",

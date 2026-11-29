@@ -16,6 +16,7 @@
     "workspace_edition": "acp",
     "workspace_customer_id": "C03abc123",
     "workspace_admin_email": "terraform-admin@acme-defense.com",
+    "scim_token_owner": "IT administrator",
     "workspace_audit_admin_email": "",
     "users": "carol@acme-defense.com, Carol, Lee, cui",
     "group_enclave_admins": "alice@acme-defense.com\nbob@acme-defense.com",

@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.organization.ogrl-ac-06
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.organization
 control_ref: control--ogrl-ac-06
 external_references:
@@ -11,8 +11,10 @@ external_references:
 narrative: >-
   {{ company_name }} owns the credential handling procedure:
   temporary password issuance over a separate channel, break-glass
-  key custody and sealed-root storage, SCIM token rotation owner and
-  yearly calendar. Policy template follows in issue #20.
+  key custody and sealed-root storage. SCIM token rotation is owned
+  by {{ scim_token_owner }} per
+  procedure--dev.adversity.cmmc-enclave.scim-token-rotation. Policy
+  template follows in issue #20.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
 status: planned

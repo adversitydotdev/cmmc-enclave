@@ -1,0 +1,19 @@
+type: procedure
+id: procedure--dev.adversity.cmmc-enclave.scim-token-rotation
+spec_version: "0.2.0"
+created: "2026-11-29T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
+name: IAM Identity Center SCIM token rotation
+control_refs:
+  - control--ogrl-ac-20
+  - control--ogrl-ac-06
+interval: annual
+owner_ref: party--dev.adversity.cmmc-enclave.it-admin
+policy_ref: policy--dev.adversity.cmmc-enclave.identification-authentication
+resource:
+  digest:
+    algorithm: sha-256
+    value: fddaf20df2353ce5e4db775b1d357393c3d346c90362fd79d2aadc446c090965
+  media_type: text/markdown
+  uri: ../procedure/scim-token-rotation.md
+status: draft
