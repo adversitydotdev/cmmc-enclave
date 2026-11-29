@@ -110,8 +110,6 @@ data "aws_iam_policy_document" "fathom" {
       "ecs:UpdateService",
       "ecs:StopTask",
       "ecs:RunTask",
-      "ecs:ExecuteCommand",
-      "ssm:StartSession",
     ]
     resources = ["*"] # ECS task and service ARNs are not known here; account is dedicated to Fathom.
   }
