@@ -200,6 +200,58 @@ data "aws_iam_policy_document" "archive" {
       values   = local.all_ids
     }
   }
+
+  # WAF logs from grc (Fathom ALB Web ACL, #59).
+  statement {
+    sid       = "WafLogDeliveryAclCheck"
+    actions   = ["s3:GetBucketAcl"]
+    resources = [aws_s3_bucket.archive.arn]
+    principals {
+      type        = "Service"
+      identifiers = ["delivery.logs.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_ids["grc"]]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:${local.partition}:wafv2:${var.home_region}:${var.account_ids["grc"]}:regional/webacl/*",
+      ]
+    }
+  }
+
+  statement {
+    sid     = "WafLogDeliveryWrite"
+    actions = ["s3:PutObject"]
+    resources = [
+      "${aws_s3_bucket.archive.arn}/AWSLogs/${var.account_ids["grc"]}/WAFLogs/*",
+    ]
+    principals {
+      type        = "Service"
+      identifiers = ["delivery.logs.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-acl"
+      values   = ["bucket-owner-full-control"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [var.account_ids["grc"]]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:${local.partition}:wafv2:${var.home_region}:${var.account_ids["grc"]}:regional/webacl/*",
+      ]
+    }
+  }
 }
 
 resource "aws_s3_bucket_policy" "archive" {
