@@ -106,6 +106,9 @@ module "fathom" {
   bootstrap_admin_emails       = var.fathom_bootstrap_admin_emails
 
   seed_bundle_uri = try(module.fathom_seed[0].bundle_uri, "") # fathom_seed.tf
+
+  log_retention_days  = module.logging.cloudwatch_log_retention_days
+  log_destination_arn = module.logging.fathom_log_destination_arn
 }
 
 output "fathom_vpc_id" {
