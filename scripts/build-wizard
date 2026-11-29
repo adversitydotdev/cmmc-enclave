@@ -9,8 +9,9 @@ Inlines, deterministically (sorted keys, no timestamps):
   - the variable names (and whether each is required) declared by
     terraform/stacks/{org,baseline,workspace}/*.tf
   - the parts of ogrl/parameters.yaml the wizard must act on without a YAML
-    parser: `set_value` slots (file, 0-based line, key) and the standard tier's
-    post_render deletion (the AWS GovCloud party entry).
+    parser: `set_value` slots (file, 0-based line, key), `implementation_when`
+    overrides, and the standard tier's post_render deletion (the AWS GovCloud
+    party entry).
 
 --check exits 1 if wizard/bundle-data.js differs from what would be generated.
 Requires Python 3 and PyYAML.
@@ -108,6 +109,19 @@ def pointer_slots(files, params):
     return slots
 
 
+def collect_implementation_when(params):
+    """answer value (as string) -> list of {file, status?, narrative?}."""
+    rules = {}
+    for name, spec in params.items():
+        when = spec.get("implementation_when")
+        if not when:
+            continue
+        rules[name] = {}
+        for answer_key, edits in when.items():
+            rules[name][str(answer_key).lower()] = edits
+    return rules
+
+
 def standard_post_render(files):
     """Delete the GovCloud party entry from org/system/enclave.yaml (standard tier)."""
     fname = "org/system/enclave.yaml"
@@ -154,6 +168,7 @@ def build(version):
             for name, spec in sorted(params.items())
         },
         "set_value_slots": pointer_slots(files, params),
+        "implementation_when": collect_implementation_when(params),
         "post_render": {"standard": standard_post_render(files), "itar": []},
         "stack_variables": {s: parse_variables(s) for s in STACKS},
     }

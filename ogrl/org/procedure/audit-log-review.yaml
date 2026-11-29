@@ -9,13 +9,14 @@ control_refs:
   - control--ogrl-lm-04
   - control--ogrl-lm-06
   - control--ogrl-lm-08
+  - control--ogrl-vm-07
 interval: weekly
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 policy_ref: policy--dev.adversity.cmmc-enclave.audit-accountability
 resource:
   digest:
     algorithm: sha-256
-    value: "8ceda6ed80d0474dba163d65bca530354c3dfc5457dad61caa1181894609ef9b"
+    value: bacdb932a94dd14f854e7fa208a4050d491cc1813953f6e13c1db0a756478646
   media_type: text/markdown
   uri: ../procedure/audit-log-review.md
 status: draft

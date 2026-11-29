@@ -11,7 +11,7 @@ import reports
 log = logging.getLogger()
 log.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
 
-DEFAULT_APPS = "admin,login,drive,token,saml,user_accounts,groups,mobile,access_transparency"
+DEFAULT_APPS = "admin,login,drive,token,saml,user_accounts,groups,mobile,access_transparency,meet"
 
 
 def load_key(secrets, secret_arn):

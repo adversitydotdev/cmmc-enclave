@@ -260,6 +260,55 @@
     return subs;
   }
 
+  function answerKey(value) {
+    if (typeof value === "boolean") return String(value);
+    return String(value);
+  }
+
+  function replaceNarrative(yamlText, narrative) {
+    const lines = yamlText.split("\n");
+    let start = -1;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^narrative:\s*$/.test(line) || /^narrative:\s*>-?\s*$/.test(line)) {
+        start = i;
+        break;
+      }
+      const inline = /^narrative:\s+(\S.*)$/.exec(line);
+      if (inline) {
+        const block = ["narrative: >-", ...narrative.split("\n").map((l) => "  " + l)];
+        lines.splice(i, 1, ...block);
+        return lines.join("\n");
+      }
+    }
+    if (start < 0) throw new Error("narrative: not found");
+    let end = start + 1;
+    while (end < lines.length && /^  /.test(lines[end])) end++;
+    const block = ["narrative: >-", ...narrative.split("\n").map((l) => "  " + l)];
+    lines.splice(start, end - start, ...block);
+    return lines.join("\n");
+  }
+
+  function applyImplementationWhen(files, answers) {
+    const rules = data().implementation_when || {};
+    for (const [param, byAnswer] of Object.entries(rules)) {
+      const edits = byAnswer[answerKey(answers[param])];
+      if (!edits) continue;
+      for (const edit of edits) {
+        if (!Object.prototype.hasOwnProperty.call(files, edit.file)) {
+          throw new Error(`implementation_when: missing file ${edit.file}`);
+        }
+        let text = files[edit.file];
+        if (edit.status) {
+          if (!/^status: \S+$/m.test(text)) throw new Error(`${edit.file}: status line missing`);
+          text = text.replace(/^status: \S+$/m, `status: ${edit.status}`);
+        }
+        if (edit.narrative) text = replaceNarrative(text, edit.narrative);
+        files[edit.file] = text;
+      }
+    }
+  }
+
   function resolveUri(fromDir, uri) {
     const parts = (fromDir + "/" + uri).split("/");
     const out = [];
@@ -298,6 +347,9 @@
       lines.splice(r.start, r.end - r.start);
       files[r.file] = lines.join("\n");
     }
+
+    // 2b. Answer-driven implementation rows (may include {{ placeholders }}).
+    applyImplementationWhen(files, answers);
 
     // 3. {{ name }} placeholders in org/, policy/ and procedure/.
     for (const path of Object.keys(files)) {

@@ -40,6 +40,7 @@
     "fathom_domain": "grc.acme-defense.com",
     "fathom_certificate_arn": "",
     "fathom_oidc_client_id": "1234567890-abc.apps.googleusercontent.com",
-    "fathom_bootstrap_admin_emails": "alice@acme-defense.com"
+    "fathom_bootstrap_admin_emails": "alice@acme-defense.com",
+    "has_meet_hardware": true
   }
 }

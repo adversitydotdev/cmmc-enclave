@@ -305,6 +305,22 @@ class HandlerTests(unittest.TestCase):
     def test_scope_is_the_single_readonly_scope(self):
         self.assertEqual(reports.SCOPE, "https://www.googleapis.com/auth/admin.reports.audit.readonly")
 
+    def test_default_apps_includes_meet(self):
+        self.assertIn("meet", handler.DEFAULT_APPS.split(","))
+
+    def test_collects_meet_application(self):
+        meet_ev = ev("2026-11-23T10:00:00.000Z", "m1", app="meet")
+        meet_ev["events"] = [{"type": "conference", "name": "call_ended"}]
+        session = FakeSession({"meet": [Resp(200, {"items": [meet_ev]})]})
+        result, out, s3, state = self.run_handler(session, env={**self.ENV, "APPLICATIONS": "meet"})
+        self.assertEqual(result, {"records": 1, "applications": 1, "objects": 1})
+        self.assertEqual(len(s3.objects), 1)
+        key = next(iter(s3.objects))
+        self.assertIn("application=meet", key)
+        stored = read_events(s3.objects[key])
+        self.assertEqual(stored[0]["id"]["applicationName"], "meet")
+        self.assertIn("meet", state.items)
+
 
 if __name__ == "__main__":
     unittest.main()

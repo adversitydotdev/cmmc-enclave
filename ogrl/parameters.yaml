@@ -109,6 +109,24 @@ parameters:
     set_value:
       - org/system/enclave.yaml#/information_types/0/availability
 
+  has_meet_hardware:
+    label: Google Meet hardware in use
+    type: boolean
+    default: false
+    required: true
+    help: >-
+      Conference room Meet devices. When no, the google-workspace ogrl-vm-07
+      row is not applicable in the SSP.
+    implementation_when:
+      false:
+        - file: org/implementation/ogrl-vm-07--google-workspace.yaml
+          status: not-applicable
+          narrative: >-
+            This organization has no Google Meet hardware devices in scope.
+            The Google Workspace shared row for admin remote join of Meet
+            hardware is not applicable. Endpoint and organization rows still
+            cover other collaboration devices.
+
 # Facts the bundle carries that are not wizard inputs:
 fixed:
   fedramp_authorizations:
