@@ -47,8 +47,9 @@ narrative: >
   protection masking on workload application log groups, denies
   ssm:StartSession on cui=true instances, and documents break-glass
   (SCOPE section 9, item 15; workload_cui_path and identity
-  modules). Workload application logs move to S3 over s3-fips in
-  #62. GovCloud (ITAR tier) endpoints are FIPS by default. Test:
+  modules). Workload application logs ship to the log archive over
+  s3-fips with the workload_application_logs module (#62).
+  GovCloud (ITAR tier) endpoints are FIPS by default. Test:
   terraform plan assertion on provider config, a listener TLS policy
   check (custom Config rule or manual evidence; the conformance pack
   has no ALB TLS-policy rule), and the crypto inventory

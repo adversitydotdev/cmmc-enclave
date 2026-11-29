@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.aws.ogrl-lm-01
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T12:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.aws
 control_ref: control--ogrl-lm-01
 external_references:
@@ -16,11 +16,14 @@ narrative: >
   AWS generates the control-plane records (CloudTrail management
   events; the userIdentity block names the IAM Identity Center
   principal, which gives 3.3.2); {{ company_name }} chooses what is
-  logged and keeps it. Terraform sets an organization CloudTrail
+  logged and keeps it.   Terraform sets an organization CloudTrail
   (all accounts, all regions, management events plus S3 data events
   on the log archive and enclave buckets) delivering to an Object
   Lock bucket in the log archive account with a CMK, kept 365 days
-  (S3 lifecycle; CloudWatch log groups at 365 days). Also on: VPC
+  (S3 lifecycle; CloudWatch log groups at 365 days). Workload
+  application logs land in that bucket under workload-application-logs/
+  over the s3-fips VPC endpoint with a shipper IAM role, SSE-KMS, and
+  an Athena Glue table (#62; docs/runbook/workload.md). Also on: VPC
   flow logs, WAF logs for the Fathom ALB, Config. Config rules from
   the CMMC 2.0 L2 conformance pack test it: cloudtrail-enabled,
   multi-region-cloudtrail-enabled, cloudtrail-s3-dataevents-enabled,
