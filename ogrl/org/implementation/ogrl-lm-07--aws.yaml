@@ -2,27 +2,42 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.aws.ogrl-lm-07
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-11-29T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.aws
 control_ref: control--ogrl-lm-07
 external_references:
+  - source: "FedRAMP Marketplace, AWS US East/West (Moderate)"
+    description: >-
+      supports: managed log writers (CloudTrail, Config, flow logs)
+      synchronize clocks per FedRAMP AU-8
+    url: "https://marketplace.fedramp.gov/products/AGENCYAMAZONEW"
+  - source: "FedRAMP Marketplace, AWS GovCloud (High)"
+    description: >-
+      supports: managed log writers in GovCloud (ITAR tier)
+      synchronize clocks per FedRAMP AU-8
+    url: "https://marketplace.fedramp.gov/products/F1603047866"
   - source: Amazon Time Sync Service on EC2
+    description: >-
+      supports: customer EC2 instances synchronize clocks through
+      the Amazon Time Sync Service
     url: "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configure-ec2-ntp.html"
   - source: CloudTrail userIdentity and eventTime fields
+    description: >-
+      supports: CloudTrail records carry UTC eventTime from AWS
+      managed clocks
     url: "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html"
 narrative: >
   AWS services stamp CloudTrail, Config, and flow log records in UTC
-  from their own clocks; AWS keeps them synchronized to its time
-  infrastructure (Amazon Time Sync Service, UTC-traceable). Enclave
-  compute uses the link-local Amazon Time Sync address through
-  chrony, the AMI default, and our Terraform must not point
-  instances at other NTP servers. Test: manual evidence (chronyc
-  tracking on a sample instance; CloudTrail eventTime in ISO 8601
-  UTC). The conformance pack has no Config rule for this
-  requirement. The SSP records reliance on the AWS time service.
-  Public docs describe the EC2 time service only; how AWS
-  disciplines the clocks of managed service log writers is not
-  described in the sources we use.
+  from clocks synchronized under FedRAMP AU-8 on the authorized
+  boundary; the FedRAMP authorization is the evidence for those
+  managed writers. Enclave compute uses the link-local Amazon Time
+  Sync address through chrony, the AMI default, and our Terraform
+  must not point instances at other NTP servers. Test: manual
+  evidence (chronyc tracking on a sample instance; CloudTrail
+  eventTime in ISO 8601 UTC). The conformance pack has no Config
+  rule for this requirement. Evidence for managed-service clock sync
+  is annual review of the AWS FedRAMP authorization listings in
+  subservice_ref.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: shared
 status: implemented
