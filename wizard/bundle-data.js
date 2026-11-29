@@ -1509,6 +1509,9 @@ globalThis.WIZARD_DATA = {
    "organization_root_id": {
     "required": true
    },
+   "sandbox_mode": {
+    "required": false
+   },
    "tags": {
     "required": true
    },
