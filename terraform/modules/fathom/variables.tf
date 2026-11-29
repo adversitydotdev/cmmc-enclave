@@ -62,6 +62,17 @@ variable "flow_log_bucket_arn" {
   type        = string
 }
 
+variable "log_archive_bucket_arn" {
+  description = "Object Lock log archive bucket ARN for WAF logging (log_archive_bucket_arn from the logging module)."
+  type        = string
+}
+
+variable "waf_rate_limit_per_5_min" {
+  description = "WAF rate-based rule limit per IP per 5 minute evaluation window."
+  type        = number
+  default     = 2000
+}
+
 variable "flow_log_prefix" {
   description = "Key prefix inside the flow log bucket."
   type        = string

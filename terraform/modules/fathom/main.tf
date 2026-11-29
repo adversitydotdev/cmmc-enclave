@@ -171,6 +171,7 @@ resource "aws_cloudformation_stack" "fathom" {
     OidcRedirectUri           = var.oidc_redirect_uri
     BootstrapAdminEmails      = join(",", var.bootstrap_admin_emails)
     DisableApiTokenMinting    = local.bool[var.disable_api_token_minting]
+    WafWebAclArn              = aws_wafv2_web_acl.fathom.arn
     }, var.seed_bundle_uri == "" ? {} : {
     SeedBundleUri = var.seed_bundle_uri # first-boot restore of the enclave bundle (#32)
   })

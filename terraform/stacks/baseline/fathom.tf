@@ -25,13 +25,13 @@ variable "fathom_bootstrap_admin_emails" {
 variable "fathom_ref" {
   description = "Fathom commit SHA for deploy/aws/template.yaml."
   type        = string
-  default     = "7db744e6bfadc90003202f15829357d26d6b65bb"
+  default     = "97192afb2939f901929111b39921cfa5a65d17cc"
 }
 
 variable "fathom_template_sha256" {
   description = "sha256 of the template at fathom_ref."
   type        = string
-  default     = "482085d875250b65a3eaa7e033b68b0afab43c61ec069acdfb96b686d64b0c25"
+  default     = "1182ee0577300b3f01a3d66ede29d2a7bab7323c3a863ee7eb517ec9ed8fe311"
 }
 
 variable "fathom_enable_services" {
@@ -91,6 +91,7 @@ module "fathom" {
   template_sha256         = var.fathom_template_sha256
   kms_key_arn             = module.kms.kms_key_arns["grc"]
   flow_log_bucket_arn     = module.logging.log_archive_bucket_arn
+  log_archive_bucket_arn  = module.logging.log_archive_bucket_arn
   enable_services         = var.fathom_enable_services
   certificate_arn         = var.fathom_certificate_arn
   domain_name             = var.fathom_domain_name

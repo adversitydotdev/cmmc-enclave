@@ -32,3 +32,8 @@ output "template_ref" {
   description = "Fathom commit the template was fetched at, and its sha256."
   value       = { ref = var.fathom_ref, sha256 = var.template_sha256 }
 }
+
+output "waf_web_acl_arn" {
+  description = "Regional Web ACL associated with the Fathom ALB."
+  value       = aws_wafv2_web_acl.fathom.arn
+}

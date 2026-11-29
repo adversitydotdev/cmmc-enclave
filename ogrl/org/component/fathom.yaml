@@ -6,6 +6,7 @@ modified: "2026-11-23T00:00:00Z"
 name: "Fathom (GRC application)"
 description: >
   Fathom OGRL application, a single-page app in the dedicated grc
-  account. A Security Protection Asset in assessment scope. Holds
-  the enclave OGRL bundle, test results, and evidence metadata.
+  account behind an internet-facing ALB protected by a regional Web
+  ACL. A Security Protection Asset in assessment scope. Holds the
+  enclave OGRL bundle, test results, and evidence metadata.
 kind: software

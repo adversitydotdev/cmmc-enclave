@@ -87,6 +87,33 @@ data "aws_iam_policy_document" "logs" {
     }
   }
 
+  # WAF log delivery from grc into the SSE-KMS archive bucket (#59).
+  statement {
+    sid = "WafLogDelivery"
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:ReEncrypt*",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey",
+    ]
+    resources = ["*"]
+    principals {
+      type        = "Service"
+      identifiers = ["delivery.logs.${local.dns_suffix}"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [local.acct["grc"]]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:SourceArn"
+      values   = ["arn:${local.partition}:wafv2:*:${local.acct["grc"]}:regional/webacl/*"]
+    }
+  }
+
   statement {
     sid       = "CloudWatchLogsGroups"
     actions   = ["kms:Encrypt*", "kms:Decrypt*", "kms:ReEncrypt*", "kms:GenerateDataKey*", "kms:Describe*"]
