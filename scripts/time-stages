@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Write per-stage bootstrap durations to a CSV (issue #39).
+
+Reads <config>/.bootstrap-state.json produced by scripts/bootstrap. Wizard fill
+time is optional because bootstrap does not measure it; pass --wizard-seconds or
+edit the CSV after export.
+
+Usage:
+  scripts/time-stages --config <dir> [--output FILE] [--wizard-seconds SEC]
+"""
+
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+CLOCK_STAGES = (
+    "preflight",
+    "org",
+    "baseline-1",
+    "workspace",
+    "seed-package",
+    "baseline-2",
+    "verify",
+)
+VENDOR_WAIT_STAGES = ("manual-workspace",)
+STATE_NAME = ".bootstrap-state.json"
+
+
+def load_state(config_dir: Path) -> dict:
+    path = config_dir / STATE_NAME
+    if not path.is_file():
+        raise SystemExit(f"time-stages: missing {path} (run scripts/bootstrap first)")
+    return json.loads(path.read_text())
+
+
+def rows_from_state(state: dict, wizard_seconds=None):
+    stages = state.get("stages") or {}
+    rows = []
+    if wizard_seconds is not None:
+        rows.append({
+            "stage": "wizard-fill",
+            "category": "on_clock",
+            "status": "recorded",
+            "duration_s": wizard_seconds,
+            "start": "",
+            "end": "",
+        })
+    for stage in CLOCK_STAGES + VENDOR_WAIT_STAGES:
+        st = stages.get(stage)
+        if not st:
+            continue
+        category = "vendor_wait" if stage in VENDOR_WAIT_STAGES else "on_clock"
+        rows.append({
+            "stage": stage,
+            "category": category,
+            "status": st.get("status", ""),
+            "duration_s": st.get("duration_s", ""),
+            "start": st.get("start", ""),
+            "end": st.get("end", ""),
+        })
+    return rows
+
+
+def write_csv(rows, out_path: Path):
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fields = ["stage", "category", "status", "duration_s", "start", "end"]
+    with out_path.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--config", required=True, help="wizard output directory")
+    ap.add_argument("-o", "--output", help="CSV path (default: <config>/bootstrap-timing.csv)")
+    ap.add_argument("--wizard-seconds", type=float,
+                    help="wizard fill duration in seconds (on the D3 clock; not measured by bootstrap)")
+    return ap.parse_args(argv)
+
+
+def main(argv=None):
+    a = parse_args(argv)
+    cfg = Path(a.config).expanduser().resolve()
+    out = Path(a.output) if a.output else cfg / "bootstrap-timing.csv"
+    rows = rows_from_state(load_state(cfg), a.wizard_seconds)
+    if not rows:
+        raise SystemExit("time-stages: no stage rows in state (nothing to export)")
+    write_csv(rows, out)
+    print(f"wrote {len(rows)} rows to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

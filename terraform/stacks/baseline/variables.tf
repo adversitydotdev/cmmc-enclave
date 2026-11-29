@@ -60,3 +60,9 @@ variable "tags" {
     error_message = "tags must include owner, environment and data-classification."
   }
 }
+
+variable "sandbox_mode" {
+  description = "Sandbox-only: relax log archive Object Lock to governance mode with 1-day retention so the archive bucket can be torn down. Default false keeps 365-day compliance mode. Refuses to apply unless name_prefix contains sandbox."
+  type        = bool
+  default     = false
+}

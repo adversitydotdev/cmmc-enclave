@@ -3,6 +3,7 @@
 
 Usage: scripts/bootstrap --config <dir|zip> [--stage NAME] [--resume]
                          [--plan-only] [--yes] [--profile P] [--backend-config F]
+                         [--timing FILE] [--wizard-seconds SEC]
 
 <config> is the wizard's enclave-config-v1 output (contract v1). Stages, in order:
 
@@ -40,6 +41,8 @@ from pathlib import Path
 
 STAGES = ["preflight", "org", "baseline-1", "manual-workspace", "workspace",
           "seed-package", "baseline-2", "verify"]
+CLOCK_STAGES = ["preflight", "org", "baseline-1", "workspace", "seed-package", "baseline-2", "verify"]
+VENDOR_WAIT_STAGES = ["manual-workspace"]
 TF_STAGES = {"org": "org", "baseline-1": "baseline", "workspace": "workspace",
              "baseline-2": "baseline"}
 REQUIRED_FILES = ["answers.json", "checklist.md", "terraform/org.auto.tfvars.json",
@@ -132,7 +135,8 @@ def resolve_config(arg):
 
 class Bootstrap:
     def __init__(self, config, repo=REPO, profile=None, backend_config=(), plan_only=False,
-                 yes=False, library_ref=None, ogrl_library=None, config_arg=None, out=None):
+                 yes=False, library_ref=None, ogrl_library=None, config_arg=None, out=None,
+                 timing_path=None, wizard_seconds=None):
         self.cfg = Path(config)
         self.repo = Path(repo)
         self.profile = profile
@@ -142,6 +146,8 @@ class Bootstrap:
         self.ogrl_library = ogrl_library or os.environ.get("OGRL_LIBRARY")
         self.config_arg = config_arg or str(config)
         self.out = out or sys.stdout
+        self.timing_path = timing_path
+        self.wizard_seconds = wizard_seconds
         self.state_path = self.cfg / STATE_NAME
         self.state = {"stages": {}}
         self.selected = list(STAGES)
@@ -680,21 +686,55 @@ class Bootstrap:
         t1 = now()
         self.set_stage(stage, status=status, end=iso(t1), duration_s=round(t1 - t0, 3), error=error)
 
+    def stage_duration(self, name):
+        st = self.state["stages"].get(name) or {}
+        return st.get("duration_s") or 0
+
+    def clock_seconds(self):
+        return sum(self.stage_duration(s) for s in CLOCK_STAGES)
+
+    def vendor_wait_seconds(self):
+        return sum(self.stage_duration(s) for s in VENDOR_WAIT_STAGES)
+
+    def export_timing_csv(self):
+        if not self.timing_path:
+            return
+        cmd = [sys.executable, str(self.repo / "scripts/time-stages"), "--config", str(self.cfg),
+               "-o", str(self.timing_path)]
+        if self.wizard_seconds is not None:
+            cmd += ["--wizard-seconds", str(self.wizard_seconds)]
+        self.run(cmd)
+
     def summary(self):
+        if self.wizard_seconds is not None:
+            self.state["wizard_fill_seconds"] = self.wizard_seconds
+            self.save_state()
         self.say("\nStage timing")
-        total = 0.0
         for s in STAGES:
             st = self.state["stages"].get(s)
             if not st:
                 continue
             d = st.get("duration_s")
-            total += d or 0
-            self.say(f"  {s.ljust(18)}{st['status'].ljust(10)}{fmt_dur(d) if d is not None else '-'}")
-        manual = (self.state["stages"].get("manual-workspace") or {}).get("duration_s") or 0
-        verdict = "within" if total <= OBJECTIVE_SECONDS else "OVER"
-        self.say(f"  {'total'.ljust(28)}{fmt_dur(total)}  ({verdict} the one-hour objective, #3; "
-                 f"{fmt_dur(total - manual)} excluding manual-workspace waits)")
-        self.total_seconds = total
+            bucket = "vendor wait" if s in VENDOR_WAIT_STAGES else "on clock"
+            self.say(f"  {s.ljust(18)}{st['status'].ljust(10)}{fmt_dur(d) if d is not None else '-':>8}  ({bucket})")
+        clock = self.clock_seconds()
+        vendor = self.vendor_wait_seconds()
+        wizard = self.wizard_seconds
+        verdict = "within" if clock <= OBJECTIVE_SECONDS else "OVER"
+        self.say(f"  {'terraform+bootstrap'.ljust(28)}{fmt_dur(clock)}  ({verdict} the one-hour objective, #3)")
+        if wizard is not None:
+            d3 = clock + wizard
+            d3_verdict = "within" if d3 <= OBJECTIVE_SECONDS else "OVER"
+            self.say(f"  {'wizard fill'.ljust(28)}{fmt_dur(wizard)}  (on clock per D3)")
+            self.say(f"  {'D3 total (wizard+TF)'.ljust(28)}{fmt_dur(d3)}  ({d3_verdict} the one-hour objective, #3)")
+        else:
+            self.say("  wizard fill                  not recorded (pass --wizard-seconds or fill the timing CSV)")
+        self.say(f"  {'vendor waits'.ljust(28)}{fmt_dur(vendor)}  (off clock)")
+        self.say(f"  {'all bootstrap stages'.ljust(28)}{fmt_dur(clock + vendor)}")
+        if self.timing_path:
+            self.export_timing_csv()
+            self.say(f"  timing CSV                   {self.timing_path}")
+        self.total_seconds = clock
 
 
 def parse_args(argv):
@@ -711,6 +751,10 @@ def parse_args(argv):
     ap.add_argument("--library-ref", help="ogrl-library commit for the seed bundle "
                     "(default: baseline tfvars ogrl_library_ref, else the variable default)")
     ap.add_argument("--ogrl-library", help="path to ogrl-library library/ dir for verify (or OGRL_LIBRARY)")
+    ap.add_argument("--timing", metavar="FILE",
+                    help="write per-stage durations to CSV via scripts/time-stages after the run")
+    ap.add_argument("--wizard-seconds", type=float,
+                    help="wizard fill time in seconds (on the D3 clock; stored in state and CSV)")
     return ap.parse_args(argv)
 
 
@@ -719,7 +763,7 @@ def main(argv=None):
     cfg = resolve_config(a.config)
     b = Bootstrap(cfg, profile=a.profile, backend_config=a.backend_config, plan_only=a.plan_only,
                   yes=a.yes, library_ref=a.library_ref, ogrl_library=a.ogrl_library,
-                  config_arg=a.config)
+                  config_arg=a.config, timing_path=a.timing, wizard_seconds=a.wizard_seconds)
     return b.run_all(only=a.stage, resume=a.resume)
 
 
