@@ -28,9 +28,9 @@ narrative: >-
   FIPS control), denies Session Manager on hosts tagged cui=true
   with a documented break-glass path (docs/runbook/workload.md),
   routes workload application logs to the log archive over s3-fips
-  (#62), and reserves GovCloud for the ITAR tier. Evidence is the inventory,
-  the quarterly sample record, and Terraform or runbook updates
-  after review.
+  (#62), and reserves GovCloud for the ITAR tier. Evidence is the
+  inventory, the quarterly sample record, and Terraform or runbook
+  updates after review.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
 status: implemented
