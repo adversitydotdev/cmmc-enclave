@@ -19,10 +19,10 @@ narrative: >-
   templates come with issue #20. The logged-event standard forbids
   CUI in application log content and Session Manager sessions on CUI
   hosts, backed by a quarterly sample (3.13.11). Workload
-  application logs ship to the KMS log archive over s3-fips (Fluent Bit
-  or direct S3 writes; docs/runbook/workload.md). CloudWatch data
-  protection masking on workload application log groups remains a
-  backstop when misconfigured writers still target CloudWatch.
+  application logs ship to the KMS log archive over s3-fips (Fluent
+  Bit or direct S3 writes; docs/runbook/workload.md). CloudWatch
+  data protection masking on workload application log groups remains
+  a backstop when misconfigured writers still target CloudWatch.
   Infrastructure and metadata logs may remain in CloudWatch without
   carrying CUI by design.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
