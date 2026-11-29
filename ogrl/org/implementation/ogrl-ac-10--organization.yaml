@@ -8,6 +8,12 @@ control_ref: control--ogrl-ac-10
 external_references:
   - source: NIST SP 800-171A
     url: "https://csrc.nist.gov/pubs/sp/800/171/a/final"
+  - source: cmmc-enclave MDM settings guide
+    description: >-
+      MDM session lock at 15 minutes or less with pattern-hiding and
+      re-authentication on macOS, Windows, iOS, and Android (3.1.10,
+      AC-11); same doc covers login banner (3.1.9, AC-8).
+    url: "https://github.com/adversitydotdev/cmmc-enclave/blob/main/docs/endpoints-mdm.md"
 narrative: >-
   {{ company_name }} defines the session lock and termination
   conditions. Endpoints lock after 15 minutes of inactivity, require

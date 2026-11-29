@@ -10,6 +10,12 @@ external_references:
     url: "https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final"
   - source: "Google Workspace CMMC implementation guide (page 115)"
     url: "https://services.google.com/fh/files/misc/google_workspace_cmmc_implementation_guide_2025.pdf#page=115"
+  - source: cmmc-enclave MDM settings guide
+    description: >-
+      MDM profile settings for login banner with acknowledgement and
+      session lock at 15 minutes or less with pattern-hiding, for
+      macOS, Windows, iOS, and Android (3.1.9, 3.1.10, AC-8, AC-11).
+    url: "https://github.com/adversitydotdev/cmmc-enclave/blob/main/docs/endpoints-mdm.md"
 narrative: >-
   {{ company_name }} records which privacy and security notice
   applies to each CUI category and contract, has counsel approve one

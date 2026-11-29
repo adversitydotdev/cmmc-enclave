@@ -198,7 +198,7 @@
 
     {
       "id": "mdm", "section": "endpoints", "label": "Do you already run MDM (mobile device management) on enclave devices?",
-      "help": "No: the checklist adds a purchase item and POA&M items for device controls (gaps #43).",
+      "help": "No: the checklist adds a purchase item and POA&M items for device controls (gap #43). Per 32 CFR 170.21(a)(2), 3.1.9 (1 point) and 3.1.10 (1 point) may be on a POA&M until MDM deploys the settings in docs/endpoints-mdm.md.",
       "type": "enum", "required": true, "default": "none",
       "options": [{"value": "none", "label": "No MDM"}, {"value": "existing", "label": "Yes, existing MDM"}],
       "maps_to": [{"kind": "checklist", "name": "mdm"}]
