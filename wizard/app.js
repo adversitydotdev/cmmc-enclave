@@ -308,6 +308,19 @@
       });
     }
 
+    // 3b. No MDM: endpoint banner and session-lock rows stay planned with a POA&M note (#43).
+    if (answers.mdm === "none") {
+      const note =
+        " No MDM is in place yet; settings in docs/endpoints-mdm.md are not deployed." +
+        " Per 32 CFR 170.21(a)(2), 3.1.9 (1 point) and 3.1.10 (1 point) may be on a POA&M" +
+        " until enrollment and MDM profiles are in effect.";
+      for (const impl of ["org/implementation/ogrl-ac-16--endpoints.yaml", "org/implementation/ogrl-ac-10--endpoints.yaml"]) {
+        if (!Object.prototype.hasOwnProperty.call(files, impl)) throw new Error(`missing ${impl} in bundle`);
+        if (!files[impl].includes("status: planned")) throw new Error(`${impl}: expected status: planned`);
+        files[impl] = files[impl].replace(/(\n)(owner_ref:)/, `\n  ${note.trim()}\n$1$2`);
+      }
+    }
+
     // 4. Re-pin resource.digest on every object that points at a document.
     for (const path of Object.keys(files).sort()) {
       if (!/^org\/.+\.yaml$/.test(path)) continue;
@@ -389,7 +402,7 @@
       steps.push(`Request an ACM certificate for ${fathomHost} in the grc account and home region, point DNS at the load balancer, and set fathom_domain_name and fathom_certificate_arn in terraform/baseline.auto.tfvars.json.`);
     }
     steps.push("After Fathom is up, create each aws_role connection in Fathom, copy its ExternalId into fathom_read_external_ids, and apply baseline again.");
-    steps.push(`Enroll enclave endpoints${a.mdm === "existing" ? ` in ${a.mdm_product || "your MDM"}` : ""}${a.edr === "existing" ? ` and ${a.edr_product || "your EDR"}` : ""}. Endpoints, sites (${a.sites}) and policies stay your responsibility.`);
+    steps.push(`Enroll enclave endpoints${a.mdm === "existing" ? ` in ${a.mdm_product || "your MDM"}` : ""}${a.edr === "existing" ? ` and ${a.edr_product || "your EDR"}` : ""}. Deploy login banner and session lock per docs/endpoints-mdm.md in MDM. Endpoints, sites (${a.sites}) and policies stay your responsibility.`);
     steps.push(`Review the gaps in Fathom, adopt the policies in ogrl/policy, and have ${a.ssp_signer_name} (${a.ssp_signer_title}) sign the SSP.`);
     steps.forEach((s, i) => L.push(`${i + 1}. [ ] ${s}`));
     L.push("");
@@ -397,6 +410,8 @@
     // POA&M
     const poam = [];
     if (a.mdm === "none") {
+      poam.push(["No MDM: system use notification on endpoints (3.1.9)", "Per 32 CFR 170.21(a)(2), one point may be on a POA&M until MDM shows the approved banner at login with acknowledgement (docs/endpoints-mdm.md)."]);
+      poam.push(["No MDM: session lock on endpoints (3.1.10)", "Per 32 CFR 170.21(a)(2), one point may be on a POA&M until MDM enforces lock at 15 minutes or less with pattern-hiding (docs/endpoints-mdm.md)."]);
       poam.push(["No MDM: connection of mobile devices (3.1.18)", "Mobile and managed-device connections to the enclave are not controlled by a management system."]);
       poam.push(["No MDM: encryption of CUI on mobile devices (3.1.19)", "Device encryption cannot be enforced or evidenced."]);
       poam.push(["No MDM: endpoint baseline configuration and settings (3.4.1, 3.4.2)", "Endpoint configuration is not managed or enforced."]);
@@ -704,7 +719,7 @@
     }
     const warn = document.getElementById("review-warnings");
     warn.textContent = "";
-    if (answers.mdm === "none") warn.append(el("li", { text: "No MDM: the checklist lists POA&M items and a purchase." }));
+    if (answers.mdm === "none") warn.append(el("li", { text: "No MDM: the checklist lists POA&M items (including 3.1.9 and 3.1.10 per 32 CFR 170.21) and a purchase." }));
     if (answers.edr === "none") warn.append(el("li", { text: "No EDR: the checklist lists POA&M items and a purchase." }));
     if (answers.workspace_edition === "unsupported") warn.append(el("li", { text: "Unsupported Workspace edition: the checklist lists POA&M items." }));
     if (!answers.fathom_oidc_client_id) warn.append(el("li", { text: "No Fathom OAuth client ID yet: set fathom_oidc_client_id later." }));

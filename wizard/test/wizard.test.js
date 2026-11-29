@@ -201,6 +201,29 @@ test("output is deterministic for the same answers", async () => {
   assert.doesNotMatch(f1["answers.json"], /\d{4}-\d{2}-\d{2}T/, "no timestamps");
 });
 
+test("no MDM: endpoint banner and lock rows stay planned with POA&M narrative", async () => {
+  const files = await core.buildFiles(ok({ mdm: "none", edr: "existing" }));
+  for (const rel of [
+    "ogrl/org/implementation/ogrl-ac-10--endpoints.yaml",
+    "ogrl/org/implementation/ogrl-ac-16--endpoints.yaml",
+  ]) {
+    assert.match(files[rel], /status: planned/);
+    assert.match(files[rel], /32 CFR 170\.21/);
+    assert.match(files[rel], /endpoints-mdm\.md/);
+  }
+  const withMdm = await core.buildFiles(ok({}));
+  assert.doesNotMatch(withMdm["ogrl/org/implementation/ogrl-ac-10--endpoints.yaml"], /No MDM is in place yet/);
+});
+
+test("organization ac-10 and ac-16 link endpoints-mdm.md with description", () => {
+  const implDir = path.join(__dirname, "..", "..", "ogrl", "org", "implementation");
+  for (const f of ["ogrl-ac-10--organization.yaml", "ogrl-ac-16--organization.yaml"]) {
+    const text = fs.readFileSync(path.join(implDir, f), "utf8");
+    assert.match(text, /endpoints-mdm\.md/);
+    assert.match(text, /description:/);
+  }
+});
+
 test("checklist: purchases, POA&M triggers, runbook link, no secrets asked", () => {
   const full = core.buildChecklist(ok({}));
   assert.match(full, /Assured Controls Plus/);
@@ -208,6 +231,10 @@ test("checklist: purchases, POA&M triggers, runbook link, no secrets asked", () 
   assert.match(full, /None generated/);
   const gaps = core.buildChecklist(ok({ mdm: "none", edr: "none", workspace_edition: "unsupported", tier: "itar", home_region: "us-gov-west-1" }));
   assert.match(gaps, /No MDM/);
+  assert.match(gaps, /3\.1\.9/);
+  assert.match(gaps, /3\.1\.10/);
+  assert.match(gaps, /32 CFR 170\.21/);
+  assert.match(gaps, /endpoints-mdm\.md/);
   assert.match(gaps, /No EDR/);
   assert.match(gaps, /Unsupported Workspace edition/);
   assert.match(gaps, /GovCloud/);
