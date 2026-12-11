@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Build an assessor-facing package from a wizard-rendered OGRL bundle.
+
+Usage: scripts/assessor-package <bundle-dir> <outdir> [--ogrl PATH] [--library DIR]
+
+Writes narrative SSP and OSCAL from the ogrl CLI, SRM via scripts/render-srm
+(110 Rev 2 requirements; the CLI ``render srm`` is per-control and not
+equivalent), an evidence index, out-of-scope text, vendor reference list,
+a disclaimers placeholder, and a README index.
+
+Refuses (non-zero exit) when the input bundle or any output file still
+contains an unresolved ``{{`` template placeholder.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+REPO = Path(__file__).resolve().parent.parent
+RENDER_SRM = REPO / "scripts" / "render-srm"
+SCOPE = REPO / "docs" / "SCOPE.md"
+FRAMEWORK = "framework--nist-sp-800-171-r2"
+PLACEHOLDER = re.compile(r"\{\{")
+
+
+def die(msg: str, code: int = 2) -> None:
+    print(f"assessor-package: error: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def resolve_bundle(path: Path) -> Path:
+    p = path.resolve()
+    if (p / "bundle.yaml").is_file():
+        return p
+    nested = p / "ogrl" / "org"
+    if (nested / "bundle.yaml").is_file():
+        return nested
+    die(f"not an OGRL organization bundle (missing bundle.yaml): {path}")
+
+
+def default_library() -> Path | None:
+    env = os.environ.get("OGRL_LIBRARY")
+    if env and Path(env).is_dir():
+        return Path(env)
+    for candidate in (
+        REPO / "ogrl-library" / "library",
+        REPO.parent / "ogrl-library" / "library",
+    ):
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
+def scan_placeholders(root: Path, label: str) -> None:
+    hits: list[str] = []
+    for fp in sorted(root.rglob("*")):
+        if not fp.is_file():
+            continue
+        if fp.suffix in {".png", ".jpg", ".jpeg", ".gif", ".zip", ".pdf"}:
+            continue
+        try:
+            text = fp.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if PLACEHOLDER.search(text):
+            hits.append(str(fp.relative_to(root)))
+    if hits:
+        sample = ", ".join(hits[:8])
+        more = f" (+{len(hits) - 8} more)" if len(hits) > 8 else ""
+        die(f"{label} contains unresolved template placeholder(s) "
+            f"(``{{{{``): {sample}{more}")
+
+
+def run(cmd: list[str]) -> None:
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        die(f"command failed ({' '.join(cmd)}):\n{r.stderr or r.stdout}")
+
+
+def extract_scope_section_10() -> str:
+    if not SCOPE.is_file():
+        die(f"missing {SCOPE}")
+    lines = SCOPE.read_text(encoding="utf-8").splitlines()
+    start = end = None
+    for i, line in enumerate(lines):
+        if line.startswith("## 10. "):
+            start = i
+        elif start is not None and line.startswith("## 11. "):
+            end = i
+            break
+    if start is None or end is None:
+        die("could not find docs/SCOPE.md section 10 (Out of scope)")
+    body = lines[start:end]
+    return "\n".join(body[1:]).strip() + "\n"
+
+
+def load_evidence_objects(bundle: Path) -> list[dict]:
+    out: list[dict] = []
+    for fp in sorted(bundle.rglob("*.yaml")):
+        try:
+            doc = yaml.safe_load(fp.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError):
+            continue
+        if not isinstance(doc, dict) or doc.get("type") != "evidence":
+            continue
+        digest = None
+        resource = doc.get("resource") or {}
+        d = resource.get("digest") if isinstance(resource, dict) else None
+        if isinstance(d, dict):
+            digest = d.get("value")
+        out.append({
+            "id": doc.get("id", fp.stem),
+            "name": doc.get("name"),
+            "method": doc.get("method"),
+            "valid_from": doc.get("valid_from"),
+            "valid_until": doc.get("valid_until"),
+            "digest": digest,
+            "implementation_ref": doc.get("implementation_ref"),
+            "path": fp.relative_to(bundle).as_posix(),
+        })
+    return out
+
+
+def render_evidence_index(evidence: list[dict], path: Path) -> None:
+    lines = [
+        "# Evidence index",
+        "",
+        "From RFC 0001 evidence objects in the rendered bundle "
+        "(id, SHA-256 digest when present, validity window).",
+        "",
+    ]
+    if not evidence:
+        lines += [
+            "_No evidence objects are in this bundle yet. After deploy and "
+            "collection (#39), Fathom holds evidence metadata; regenerate "
+            "this package from an updated bundle._",
+            "",
+        ]
+    else:
+        lines += [
+            "| ID | Name | Method | Valid from | Valid until | Digest | File |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for e in evidence:
+            lines.append(
+                f"| {e['id']} | {e.get('name') or '—'} | {e.get('method') or '—'} "
+                f"| {e.get('valid_from') or '—'} | {e.get('valid_until') or '—'} "
+                f"| {e.get('digest') or '—'} | {e['path']} |"
+            )
+        lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def vendor_references(bundle: Path) -> str:
+    system_files = list((bundle / "system").glob("*.yaml"))
+    if not system_files:
+        die("bundle has no system/*.yaml for vendor references")
+    system = yaml.safe_load(system_files[0].read_text(encoding="utf-8"))
+    refs = system.get("external_references") or []
+
+    lines = [
+        "# Vendor authorization references",
+        "",
+        "These are **references only**. Do not redistribute AWS Artifact "
+        "reports, the Google Workspace CRM, or other vendor attestations "
+        "until terms are confirmed "
+        "(adversitydotdev/cmmc-enclave#5). Obtain your own copies from "
+        "the vendors.",
+        "",
+        "## FedRAMP package IDs (from the rendered system object)",
+        "",
+    ]
+    for ref in refs:
+        if not isinstance(ref, dict):
+            continue
+        src = ref.get("source", "")
+        url = ref.get("url", "")
+        if "FedRAMP" in src or "fedramp" in (url or "").lower():
+            lines.append(f"- {src}: {url}")
+
+    lines += [
+        "",
+        "## Public sources (docs/SCOPE.md section 3)",
+        "",
+        "- [AWS CMMC compliance](https://aws.amazon.com/compliance/cmmc/) "
+        "(AWS CMMC Customer Package in AWS Artifact; login required)",
+        "- [AWS DFARS compliance](https://aws.amazon.com/compliance/dfars/)",
+        "- [Google CMMC compliance](https://cloud.google.com/security/compliance/cmmc) "
+        "(includes link to Google's C3PAO attestation letter for Workspace)",
+        "- [Google Workspace CMMC Level 2 Configuration Guide](https://services.google.com/fh/files/misc/google_workspace_cmmc_implementation_guide_2025.pdf) (February 2025; link only, not bundled)",
+        "- [Google Workspace FedRAMP configuration guide](https://knowledge.workspace.google.com/admin/compliance/google-workspace-fedramp-configuration-guide)",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def write_disclaimers_placeholder(path: Path) -> None:
+    path.write_text(
+        "# Disclaimers\n\n"
+        "<!-- PLACEHOLDER FOR DAVID: Legal disclaimer and assessor-facing "
+        "wording to be reviewed by David or counsel before any assessor "
+        "submission. Do not remove this marker until review is complete. -->\n\n"
+        "_Reserved — not reviewed for v0.1.0._\n",
+        encoding="utf-8",
+    )
+
+
+def write_readme(out: Path, bundle: Path, library: Path, srm_source: str) -> None:
+    lines = [
+        "# Assessor package index",
+        "",
+        f"Generated from bundle `{bundle}` with ogrl-library at `{library}`.",
+        "",
+        "## Files in this directory",
+        "",
+        "| File / directory | Source |",
+        "|---|---|",
+        "| `ssp/ssp.md`, `ssp/ssp.json` | `ogrl render ssp` |",
+        "| `oscal/*.json` | "
+        f"`ogrl render oscal --framework {FRAMEWORK}` |",
+        f"| `srm/srm.md`, `srm/srm.csv` | {srm_source} |",
+        "| `evidence-index.md` | RFC 0001 evidence objects in the bundle |",
+        "| `out-of-scope.md` | docs/SCOPE.md section 10 |",
+        "| `vendor-references.md` | `ogrl/org/system/` FedRAMP IDs + SCOPE §3 links |",
+        "| `disclaimers.md` | Placeholder for David (legal review) |",
+        "| `README.md` | This index |",
+        "",
+        "## Provided in Fathom (not duplicated here)",
+        "",
+        "- Asset inventory with CMMC asset categories (Fathom SPA, D6)",
+        "- Affirmation record and reassessment scheduling",
+        "- SPRS score presentation (must match OSCAL; see ogrl-rs#14)",
+        "- POA&M workflow UI (OSCAL `poam.json` is included under `oscal/`)",
+        "- Boundary and CUI data-flow diagrams when uploaded",
+        "",
+    ]
+    (out / "README.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("bundle_dir", help="Rendered organization bundle (e.g. enclave-config/ogrl/org)")
+    ap.add_argument("outdir", help="Output directory for the package")
+    ap.add_argument("--ogrl", default=shutil.which("ogrl"), help="ogrl binary")
+    ap.add_argument("--library", default=None, help="ogrl-library/library directory")
+    a = ap.parse_args()
+
+    if not a.ogrl:
+        die("ogrl not found on PATH; use --ogrl")
+    lib = Path(a.library) if a.library else default_library()
+    if lib is None or not lib.is_dir():
+        die("library not found; set $OGRL_LIBRARY or use --library")
+
+    bundle = resolve_bundle(Path(a.bundle_dir))
+    out = Path(a.outdir)
+    if out.exists() and any(out.iterdir()):
+        die(f"output directory is not empty: {out} (remove it or choose another)")
+    out.mkdir(parents=True, exist_ok=True)
+
+    scan_placeholders(bundle, "input bundle")
+
+    ssp_out = out / "ssp"
+    oscal_out = out / "oscal"
+    srm_out = out / "srm"
+    ssp_out.mkdir(parents=True)
+    oscal_out.mkdir(parents=True)
+    srm_out.mkdir(parents=True)
+
+    run([a.ogrl, "render", "ssp", str(bundle), "--library", str(lib),
+         "--out", str(ssp_out)])
+    run([a.ogrl, "render", "oscal", str(bundle), "--library", str(lib),
+         "--framework", FRAMEWORK, "--out", str(oscal_out)])
+
+    if not RENDER_SRM.is_file():
+        die(f"missing {RENDER_SRM}")
+    run([sys.executable, str(RENDER_SRM), str(srm_out),
+         "--ogrl", a.ogrl, "--library", str(lib), "--bundle", str(bundle)])
+    srm_source = (
+        "`scripts/render-srm` (110 NIST SP 800-171 Rev 2 requirements; "
+        "`ogrl render srm` is per-control and not equivalent for assessors)"
+    )
+
+    evidence = load_evidence_objects(bundle)
+    render_evidence_index(evidence, out / "evidence-index.md")
+    (out / "out-of-scope.md").write_text(
+        "# Out of scope\n\n" + extract_scope_section_10(), encoding="utf-8")
+    (out / "vendor-references.md").write_text(
+        vendor_references(bundle), encoding="utf-8")
+    write_disclaimers_placeholder(out / "disclaimers.md")
+    write_readme(out, bundle, lib, srm_source)
+
+    scan_placeholders(out, "output package")
+    print(f"assessor-package: wrote package to {out}")
+
+
+if __name__ == "__main__":
+    main()
