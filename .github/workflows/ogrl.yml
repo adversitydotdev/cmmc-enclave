@@ -13,14 +13,15 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  OGRL_RS_VERSION: v0.4.0
+  # adversitydotdev/ogrl-rs commit with CMMC SPRS (post-#14); bump when cutting a new release.
+  OGRL_RS_REF: 5c48a34e1004e05a47b6488337952b1b54b498a6
   # Pinned commit of adversitydotdev/ogrl-library; bump deliberately.
   OGRL_LIBRARY_REF: 5c0987730e2af897d0071cd3826f1c3c4faf8926
 
 jobs:
   ogrl:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,30 +34,34 @@ jobs:
           path: ogrl-library
           persist-credentials: false
 
-      - name: Cache ogrl binary
-        id: cache-ogrl
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ~/.local/bin/ogrl
-          key: ogrl-${{ runner.os }}-${{ runner.arch }}-${{ env.OGRL_RS_VERSION }}
+          repository: adversitydotdev/ogrl-rs
+          ref: ${{ env.OGRL_RS_REF }}
+          path: ogrl-rs
+          persist-credentials: false
 
-      # Prebuilt release binary; checksum comes from the same release.
-      - name: Install ogrl
-        if: steps.cache-ogrl.outputs.cache-hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Install Rust toolchain
         run: |
           set -euo pipefail
-          asset=ogrl-x86_64-unknown-linux-gnu.tar.gz
-          tmp="$(mktemp -d)"
-          gh release download "${OGRL_RS_VERSION}" -R adversitydotdev/ogrl-rs \
-            -p "${asset}" -p "${asset}.sha256" -D "${tmp}"
-          (cd "${tmp}" && sha256sum -c "${asset}.sha256")
-          mkdir -p "${HOME}/.local/bin"
-          tar -xzf "${tmp}/${asset}" -C "${HOME}/.local/bin" ogrl
+          rustup default stable
+          rustc --version
+
+      - name: Cache ogrl-rs build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ogrl-rs/target
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ogrl-rs-${{ runner.os }}-${{ runner.arch }}-${{ env.OGRL_RS_REF }}-${{ hashFiles('ogrl-rs/Cargo.lock') }}
+
+      - name: Build ogrl CLI
+        run: cargo build --release -p ogrl-cli
+        working-directory: ogrl-rs
 
       - name: Add ogrl to PATH
-        run: echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+        run: echo "${GITHUB_WORKSPACE}/ogrl-rs/target/release" >> "${GITHUB_PATH}"
 
       - name: ogrl version
         run: ogrl --version
@@ -66,6 +71,11 @@ jobs:
 
       - name: ogrl lint
         run: ogrl lint ogrl/org --library ogrl-library/library --profile organization
+
+      - name: SPRS score matches docs/sprs.md
+        env:
+          OGRL_LIBRARY: ogrl-library/library
+        run: scripts/test-sprs-score
 
       # Report only: gaps are expected until evidence exists.
       - name: ogrl eval (report only)

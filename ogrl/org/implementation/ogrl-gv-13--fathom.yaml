@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.fathom.ogrl-gv-13
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-23T00:00:00Z"
+modified: "2026-12-11T00:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.fathom
 control_ref: control--ogrl-gv-13
 external_references:
@@ -16,4 +16,4 @@ narrative: >-
   matching the SPRS entry.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
-status: planned
+status: implemented

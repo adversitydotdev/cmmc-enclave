@@ -235,8 +235,8 @@ requirement,objective,methods,covering_implementations,policies,needs_review
 3.10.5,c,examine interview test,google-workspace/ogrl-ps-02:subservice/implemented#2; organization/ogrl-ps-02:provider/planned#2; aws/ogrl-ps-02:subservice/implemented#1,physical-protection,no
 3.10.6,a,examine interview test,endpoints/ogrl-ps-12:provider/planned#2; organization/ogrl-ps-12:provider/planned#2,physical-protection,no
 3.10.6,b,examine interview test,endpoints/ogrl-ps-12:provider/planned#2; organization/ogrl-ps-12:provider/planned#2,physical-protection,no
-3.11.1,a,examine interview test,fathom/ogrl-rm-02:provider/planned#2; organization/ogrl-rm-02:provider/planned#1,risk-vulnerability-management,no
-3.11.1,b,examine interview test,fathom/ogrl-rm-02:provider/planned#1; organization/ogrl-rm-02:provider/planned#1,risk-vulnerability-management,no
+3.11.1,a,examine interview test,fathom/ogrl-rm-02:provider/implemented#2; organization/ogrl-rm-02:provider/planned#1,risk-vulnerability-management,no
+3.11.1,b,examine interview test,fathom/ogrl-rm-02:provider/implemented#1; organization/ogrl-rm-02:provider/planned#1,risk-vulnerability-management,no
 3.11.2,a,examine interview test,endpoints/ogrl-vm-01:provider/planned#2; google-workspace/ogrl-vm-01:subservice/implemented#1; aws/ogrl-vm-01:shared/implemented#0; organization/ogrl-vm-01:provider/planned#0,risk-vulnerability-management,no
 3.11.2,b,examine interview test,aws/ogrl-vm-01:shared/implemented#1; endpoints/ogrl-vm-01:provider/planned#1; google-workspace/ogrl-vm-01:subservice/implemented#1; organization/ogrl-vm-01:provider/planned#0,risk-vulnerability-management,no
 3.11.2,c,examine interview test,endpoints/ogrl-vm-01:provider/planned#2; google-workspace/ogrl-vm-01:subservice/implemented#2; aws/ogrl-vm-01:shared/implemented#1; organization/ogrl-vm-01:provider/planned#0,risk-vulnerability-management,no
@@ -244,20 +244,20 @@ requirement,objective,methods,covering_implementations,policies,needs_review
 3.11.2,e,examine interview test,aws/ogrl-vm-01:shared/implemented#2; endpoints/ogrl-vm-01:provider/planned#2; google-workspace/ogrl-vm-01:subservice/implemented#2; organization/ogrl-vm-01:provider/planned#0,risk-vulnerability-management,no
 3.11.3,a,examine interview test,aws/ogrl-vm-01:shared/implemented#0; aws/ogrl-vm-02:shared/implemented#0; endpoints/ogrl-vm-01:provider/planned#0; endpoints/ogrl-vm-02:provider/planned#0; google-workspace/ogrl-vm-01:subservice/implemented#0; google-workspace/ogrl-vm-02:subservice/implemented#0; organization/ogrl-vm-01:provider/planned#0; organization/ogrl-vm-02:provider/planned#0,risk-vulnerability-management; system-information-integrity,no
 3.11.3,b,examine interview test,google-workspace/ogrl-vm-01:subservice/implemented#1; organization/ogrl-vm-01:provider/planned#1; aws/ogrl-vm-01:shared/implemented#0; aws/ogrl-vm-02:shared/implemented#0; endpoints/ogrl-vm-01:provider/planned#0; endpoints/ogrl-vm-02:provider/planned#0; google-workspace/ogrl-vm-02:subservice/implemented#0; organization/ogrl-vm-02:provider/planned#0,risk-vulnerability-management; system-information-integrity,no
-3.12.1,a,examine interview test,organization/ogrl-gv-10:provider/planned#2; fathom/ogrl-gv-10:provider/planned#0,security-assessment,no
-3.12.1,b,examine interview test,organization/ogrl-gv-10:provider/planned#2; fathom/ogrl-gv-10:provider/planned#0,security-assessment,no
-3.12.2,a,examine interview test,fathom/ogrl-gv-12:provider/planned#1; organization/ogrl-gv-12:provider/planned#1,security-assessment,no
-3.12.2,b,examine interview test,fathom/ogrl-gv-12:provider/planned#1; organization/ogrl-gv-12:provider/planned#1,security-assessment,no
-3.12.2,c,examine interview test,fathom/ogrl-gv-12:provider/planned#1; organization/ogrl-gv-12:provider/planned#1,security-assessment,no
-3.12.3,a,examine interview test,aws/ogrl-gv-11:provider/implemented#1; fathom/ogrl-gv-11:provider/planned#1; organization/ogrl-gv-11:provider/planned#0,security-assessment,no
-3.12.4,a,examine interview test,fathom/ogrl-gv-08:provider/planned#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,b,examine interview test,fathom/ogrl-gv-08:provider/planned#1; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,c,examine interview test,fathom/ogrl-gv-08:provider/planned#1; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,d,examine interview test,organization/ogrl-gv-08:provider/planned#2; fathom/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,e,examine interview test,fathom/ogrl-gv-08:provider/planned#2; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,f,examine interview test,fathom/ogrl-gv-08:provider/planned#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,g,examine interview test,fathom/ogrl-gv-08:provider/planned#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
-3.12.4,h,examine interview test,fathom/ogrl-gv-08:provider/planned#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.1,a,examine interview test,organization/ogrl-gv-10:provider/planned#2; fathom/ogrl-gv-10:provider/implemented#0,security-assessment,no
+3.12.1,b,examine interview test,organization/ogrl-gv-10:provider/planned#2; fathom/ogrl-gv-10:provider/implemented#0,security-assessment,no
+3.12.2,a,examine interview test,fathom/ogrl-gv-12:provider/implemented#1; organization/ogrl-gv-12:provider/planned#1,security-assessment,no
+3.12.2,b,examine interview test,fathom/ogrl-gv-12:provider/implemented#1; organization/ogrl-gv-12:provider/planned#1,security-assessment,no
+3.12.2,c,examine interview test,fathom/ogrl-gv-12:provider/implemented#1; organization/ogrl-gv-12:provider/planned#1,security-assessment,no
+3.12.3,a,examine interview test,aws/ogrl-gv-11:provider/implemented#1; fathom/ogrl-gv-11:provider/implemented#1; organization/ogrl-gv-11:provider/planned#0,security-assessment,no
+3.12.4,a,examine interview test,fathom/ogrl-gv-08:provider/implemented#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.4,b,examine interview test,fathom/ogrl-gv-08:provider/implemented#1; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.4,c,examine interview test,fathom/ogrl-gv-08:provider/implemented#1; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.4,d,examine interview test,organization/ogrl-gv-08:provider/planned#2; fathom/ogrl-gv-08:provider/implemented#0,security-assessment,no
+3.12.4,e,examine interview test,fathom/ogrl-gv-08:provider/implemented#2; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.4,f,examine interview test,fathom/ogrl-gv-08:provider/implemented#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.4,g,examine interview test,fathom/ogrl-gv-08:provider/implemented#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
+3.12.4,h,examine interview test,fathom/ogrl-gv-08:provider/implemented#0; organization/ogrl-gv-08:provider/planned#0,security-assessment,no
 3.13.1,a,examine interview test,organization/ogrl-ac-04:provider/planned#2; aws/ogrl-ac-04:shared/implemented#1; aws/ogrl-lm-02:shared/implemented#1; google-workspace/ogrl-ac-04:shared/implemented#1; google-workspace/ogrl-lm-02:shared/implemented#1; endpoints/ogrl-lm-02:provider/planned#0; organization/ogrl-lm-02:provider/planned#0,system-communications-protection; system-information-integrity,no
 3.13.1,b,examine interview test,organization/ogrl-ac-04:provider/planned#2; google-workspace/ogrl-ac-04:shared/implemented#1; google-workspace/ogrl-lm-02:shared/implemented#1; aws/ogrl-ac-04:shared/implemented#0; aws/ogrl-lm-02:shared/implemented#0; endpoints/ogrl-lm-02:provider/planned#0; organization/ogrl-lm-02:provider/planned#0,system-communications-protection; system-information-integrity,no
 3.13.1,c,examine interview test,organization/ogrl-ac-04:provider/planned#2; aws/ogrl-ac-04:shared/implemented#1; aws/ogrl-lm-02:shared/implemented#1; google-workspace/ogrl-ac-04:shared/implemented#1; endpoints/ogrl-lm-02:provider/planned#0; google-workspace/ogrl-lm-02:shared/implemented#0; organization/ogrl-lm-02:provider/planned#0,system-communications-protection; system-information-integrity,no
