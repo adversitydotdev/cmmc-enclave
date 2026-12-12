@@ -22,7 +22,7 @@ resource:
     algorithm: sha-256
     value: e487256d6a6b8d2bf0789b5a749a09ed1e2729552c9808a904d826c248f6bdf3
   media_type: text/markdown
-  uri: ../policy/system-communications-protection.md
+  uri: policy/system-communications-protection.md
 review_interval: annual
 status: draft
 version: "0.1"

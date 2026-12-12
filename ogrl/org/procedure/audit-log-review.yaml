@@ -18,5 +18,5 @@ resource:
     algorithm: sha-256
     value: bacdb932a94dd14f854e7fa208a4050d491cc1813953f6e13c1db0a756478646
   media_type: text/markdown
-  uri: ../procedure/audit-log-review.md
+  uri: procedure/audit-log-review.md
 status: draft

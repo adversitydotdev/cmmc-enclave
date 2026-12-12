@@ -13,7 +13,7 @@ resource:
     algorithm: sha-256
     value: "680b9ef5f0a8737035fcf9b5f9ad6a8491fe5907dd0806427623a820c98dc18f"
   media_type: text/markdown
-  uri: ../policy/grc-data-handling.md
+  uri: policy/grc-data-handling.md
 review_interval: annual
 status: draft
 version: "0.1"

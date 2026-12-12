@@ -16,5 +16,5 @@ resource:
     algorithm: sha-256
     value: b2ca1c4e45363ba7a3fc19d6fabea1618684600e2bf66ad1d46637a7285ff5d8
   media_type: text/markdown
-  uri: ../procedure/personnel-offboarding.md
+  uri: procedure/personnel-offboarding.md
 status: draft

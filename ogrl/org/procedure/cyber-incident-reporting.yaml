@@ -17,5 +17,5 @@ resource:
     algorithm: sha-256
     value: "1d266eaf7d22261b8d43a17687d65b10ad9922a64b4b501ef3d54536202d2e3e"
   media_type: text/markdown
-  uri: ../procedure/cyber-incident-reporting.md
+  uri: procedure/cyber-incident-reporting.md
 status: draft

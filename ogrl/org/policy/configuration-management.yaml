@@ -18,7 +18,7 @@ resource:
     algorithm: sha-256
     value: "042b1a2a3cf1f7f873350f865ee8461963e8e33b4e5096294fb7464a30426257"
   media_type: text/markdown
-  uri: ../policy/configuration-management.md
+  uri: policy/configuration-management.md
 review_interval: annual
 status: draft
 version: "0.1"
