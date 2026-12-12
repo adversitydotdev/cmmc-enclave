@@ -76,6 +76,12 @@ variable "fathom_database_instance_class" {
   default     = "db.t4g.micro"
 }
 
+variable "grc_interface_endpoint_services" {
+  description = "Interface VPC endpoint suffixes in the Fathom stack VPC (passed to the fathom module). Each bills per AZ-hour (about $7 per AZ per month in us-east-1). Empty disables them."
+  type        = list(string)
+  default     = ["sts", "kms", "logs", "ecr.api", "ecr.dkr", "secretsmanager", "ssm", "sqs"]
+}
+
 module "fathom" {
   source = "../../modules/fathom"
   providers = {
@@ -109,6 +115,8 @@ module "fathom" {
 
   log_retention_days  = module.logging.cloudwatch_log_retention_days
   log_destination_arn = module.logging.fathom_log_destination_arn
+
+  grc_interface_endpoint_services = var.grc_interface_endpoint_services
 }
 
 output "fathom_vpc_id" {

@@ -11,7 +11,7 @@
 #   |                                   |     |      |            [NAT] (1, first AZ)    |
 #   |  AWS APIs <--PrivateLink--        |     |  private subnets: Fargate tasks, RDS     |
 #   +-----------------------------------+     |   - 0.0.0.0/0 -> NAT                     |
-#                                             |   - same interface + gateway endpoints   |
+#                                             |   - interface eps (fathom module); S3 gw   |
 #   Both: closed default SG, endpoint SG       +------------------------------------------+
 #   allows 443 from the VPC CIDR only, no auto-assign public IPs, flow logs (ALL,
 #   parquet, hourly partitions) to the log archive bucket, default NACLs.

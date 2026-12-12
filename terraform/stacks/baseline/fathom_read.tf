@@ -3,9 +3,9 @@
 # ITAR: Fathom reaches GovCloud accounts through IAM Roles Anywhere (decision #7), not built.
 
 variable "fathom_read_task_role_pattern" {
-  description = "Name pattern of the Fathom ECS task role in grc. Default matches the CloudFormation-generated <stack>-TaskRole-<suffix> for stack \"fathom\"."
+  description = "Override: IAM role name pattern for the Fathom task role when TaskRoleArn is unavailable. Empty uses the stack TaskRoleArn output from the fathom module."
   type        = string
-  default     = "fathom-TaskRole-*"
+  default     = ""
 }
 
 variable "fathom_read_external_ids" {
@@ -22,6 +22,7 @@ module "fathom_read_management" {
   tier                   = var.tier
   tags                   = var.tags
   grc_account_id         = var.account_ids["grc"]
+  task_role_arn          = module.fathom.task_role_arn
   task_role_name_pattern = var.fathom_read_task_role_pattern
   external_ids           = lookup(var.fathom_read_external_ids, "management", [])
 }
@@ -34,6 +35,7 @@ module "fathom_read_log_archive" {
   tier                   = var.tier
   tags                   = var.tags
   grc_account_id         = var.account_ids["grc"]
+  task_role_arn          = module.fathom.task_role_arn
   task_role_name_pattern = var.fathom_read_task_role_pattern
   external_ids           = lookup(var.fathom_read_external_ids, "log_archive", [])
 }
@@ -46,6 +48,7 @@ module "fathom_read_security" {
   tier                   = var.tier
   tags                   = var.tags
   grc_account_id         = var.account_ids["grc"]
+  task_role_arn          = module.fathom.task_role_arn
   task_role_name_pattern = var.fathom_read_task_role_pattern
   external_ids           = lookup(var.fathom_read_external_ids, "security", [])
 }
@@ -58,6 +61,7 @@ module "fathom_read_workload" {
   tier                   = var.tier
   tags                   = var.tags
   grc_account_id         = var.account_ids["grc"]
+  task_role_arn          = module.fathom.task_role_arn
   task_role_name_pattern = var.fathom_read_task_role_pattern
   external_ids           = lookup(var.fathom_read_external_ids, "workload", [])
 }
@@ -70,6 +74,7 @@ module "fathom_read_grc" {
   tier                   = var.tier
   tags                   = var.tags
   grc_account_id         = var.account_ids["grc"]
+  task_role_arn          = module.fathom.task_role_arn
   task_role_name_pattern = var.fathom_read_task_role_pattern
   external_ids           = lookup(var.fathom_read_external_ids, "grc", [])
 }
