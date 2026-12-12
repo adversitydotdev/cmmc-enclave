@@ -67,6 +67,13 @@ jobs:
       - name: ogrl lint
         run: ogrl lint ogrl/org --library ogrl-library/library --profile organization
 
+      - name: Assessor package test
+        env:
+          OGRL_LIBRARY: ogrl-library/library
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -m unittest discover -s tests -p 'test_assessor_package.py'
+
       # Report only: gaps are expected until evidence exists.
       - name: ogrl eval (report only)
         run: |
