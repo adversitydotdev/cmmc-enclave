@@ -73,6 +73,31 @@ variable "waf_rate_limit_per_5_min" {
   default     = 2000
 }
 
+variable "log_retention_days" {
+  description = "CloudWatch Logs retention for Fathom groups (enclave AU retention, typically 365)."
+  type        = number
+  default     = 365
+
+  validation {
+    condition = contains([
+      1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653,
+    ], var.log_retention_days)
+    error_message = "log_retention_days must be a legal CloudWatch Logs RetentionInDays value."
+  }
+}
+
+variable "log_destination_arn" {
+  description = "CloudWatch Logs destination in log_archive (fathom_log_destination_arn from the logging module)."
+  type        = string
+  default     = ""
+}
+
+variable "rds_log_exports" {
+  description = "RdsLogExports on the Fathom stack (postgresql and upgrade logs to CloudWatch)."
+  type        = bool
+  default     = true
+}
+
 variable "flow_log_prefix" {
   description = "Key prefix inside the flow log bucket."
   type        = string
