@@ -1,6 +1,7 @@
 
 locals {
   partition   = data.aws_partition.current.partition
+  workload_id = var.account_ids["workload"]
   mgmt_id     = var.account_ids["management"]
   regions     = toset(var.allowed_regions)
   other_regs  = toset([for r in var.allowed_regions : r if r != var.home_region])
@@ -15,6 +16,10 @@ locals {
   archive_object_lock_mode           = var.sandbox_mode ? "GOVERNANCE" : "COMPLIANCE"
   archive_object_lock_retention_days = var.sandbox_mode ? 1 : var.object_lock_retention_days
   archive_force_destroy              = var.sandbox_mode
+
+  workload_application_log_prefix = "workload-application-logs"
+  workload_log_shipper_role_name  = "${var.name_prefix}-workload-application-log-shipper"
+  workload_log_shipper_role_arn   = "arn:${local.partition}:iam::${local.workload_id}:role/${local.workload_log_shipper_role_name}"
 }
 
 # ---- Log archive bucket (3.3.1, 3.3.8, 3.3.9) ----
@@ -202,6 +207,62 @@ data "aws_iam_policy_document" "archive" {
       test     = "StringEquals"
       variable = "aws:SourceAccount"
       values   = local.all_ids
+    }
+  }
+
+  # Workload application logs (Fluent Bit or app writer) over s3-fips (#62).
+  statement {
+    sid    = "WorkloadApplicationLogsList"
+    effect = "Allow"
+    actions = [
+      "s3:ListBucket",
+      "s3:ListBucketMultipartUploads",
+      "s3:AbortMultipartUpload",
+    ]
+    resources = [aws_s3_bucket.archive.arn]
+    principals {
+      type        = "AWS"
+      identifiers = [local.workload_log_shipper_role_arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:PrincipalAccount"
+      values   = [local.workload_id]
+    }
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["${local.workload_application_log_prefix}/*"]
+    }
+  }
+
+  statement {
+    sid    = "WorkloadApplicationLogsWrite"
+    effect = "Allow"
+    actions = [
+      "s3:PutObject",
+      "s3:AbortMultipartUpload",
+      "s3:ListMultipartUploadParts",
+    ]
+    resources = ["${aws_s3_bucket.archive.arn}/${local.workload_application_log_prefix}/*"]
+    principals {
+      type        = "AWS"
+      identifiers = [local.workload_log_shipper_role_arn]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:PrincipalAccount"
+      values   = [local.workload_id]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-server-side-encryption"
+      values   = ["aws:kms"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-server-side-encryption-aws-kms-key-id"
+      values   = [var.kms_key_arns.log_archive]
     }
   }
 

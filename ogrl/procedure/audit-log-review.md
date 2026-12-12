@@ -31,7 +31,7 @@ Carries out the Audit and Accountability Policy, statements 3, 5, and 6.
 
 ## Quarterly content check
 
-1. Sample application logs and recent SSM session records on CUI hosts for CUI. Record the sample and result. Any hit is an incident.
+1. Sample workload application logs in Athena table `workload_application_logs` (log archive) and any CloudWatch or SSM session records on CUI hosts for CUI. Record the sample and result. Any hit is an incident.
 2. Review the lists of logging administrators and log readers with the access review.
 
 ## Annual event review

@@ -17,9 +17,10 @@ variable "tags" {
 
 variable "application_log_group_names" {
   description = <<-EOT
-    Workload application CloudWatch log groups that receive a data protection masking policy.
-    Infrastructure and metadata log groups are out of scope (SCOPE section 9, item 15).
-    Add customer application log group names here as workloads are deployed.
+    CloudWatch log groups that receive a data protection masking backstop (SCOPE section 9, item 15).
+  Do not ship application logs here; use workload_application_logs and docs/runbook/workload.md (#62).
+  Infrastructure and metadata log groups are out of scope. Add names only when a writer might
+  still target CloudWatch by mistake.
   EOT
   type        = list(string)
 

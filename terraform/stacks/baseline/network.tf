@@ -18,4 +18,7 @@ module "network_workload" {
   vpc_cidr            = var.workload_vpc_cidr
   az_count            = 2
   flow_log_bucket_arn = module.logging.log_archive_bucket_arn
+
+  # Application logs reach the log archive over S3 with use_fips_endpoint (3.13.11, #62).
+  fips_interface_endpoint_services = ["sts-fips", "kms-fips", "s3-fips"]
 }

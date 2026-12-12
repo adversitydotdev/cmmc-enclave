@@ -87,6 +87,26 @@ data "aws_iam_policy_document" "logs" {
     }
   }
 
+  # Workload application logs: cross-account SSE-KMS writes into the archive bucket (#62).
+  statement {
+    sid = "WorkloadApplicationLogsShipper"
+    actions = [
+      "kms:Encrypt",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey",
+    ]
+    resources = ["*"]
+    principals {
+      type        = "AWS"
+      identifiers = [local.root_arn["workload"]]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "aws:PrincipalArn"
+      values   = ["arn:${local.partition}:iam::${local.acct["workload"]}:role/${var.name_prefix}-workload-application-log-shipper"]
+    }
+  }
+
   # WAF log delivery from grc into the SSE-KMS archive bucket (#59).
   statement {
     sid = "WafLogDelivery"
