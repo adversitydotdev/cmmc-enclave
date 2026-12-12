@@ -61,6 +61,8 @@ class AssessorPackageIntegration(unittest.TestCase):
             "disclaimers.md",
             "ssp/ssp.md",
             "ssp/ssp.json",
+            "sprs/sprs.md",
+            "sprs/sprs.json",
             "srm/srm.md",
             "srm/srm.csv",
             "oscal/profile.json",

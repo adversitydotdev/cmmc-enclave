@@ -36,6 +36,8 @@ Google Workspace manual runbook (ordered steps, expected values, how each is che
 
 Shared responsibility matrix for all 110 requirements, generated from the OGRL bundle: [docs/srm/srm.md](docs/srm/srm.md) ([CSV](docs/srm/srm.csv)).
 
+Assessor package from a rendered bundle (SSP, SPRS, OSCAL, SRM, evidence index): [docs/assessor-package.md](docs/assessor-package.md). Draft v0.1.0 release notes: [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md).
+
 ## Tiers
 
 | Tier | AWS | Google Workspace | For |
