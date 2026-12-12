@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Check `ogrl render ssp` SPRS output matches docs/sprs.md pinned values.
+
+Requires `ogrl` on PATH and the pinned ogrl-library checkout at OGRL_LIBRARY
+(default ./ogrl-library/library). When the bundle or library scoring metadata
+changes, update docs/sprs.md and the constants below together.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+BUNDLE = REPO / "ogrl" / "org"
+DEFAULT_LIBRARY = REPO / "ogrl-library" / "library"
+
+# Pinned in docs/sprs.md (enclave bundle + OGRL_LIBRARY_REF in .github/workflows/ogrl.yml).
+EXPECTED_MAX_SCORE = 110
+EXPECTED_SCORE = -203
+EXPECTED_MET = 0
+EXPECTED_NOT_MET = 110
+EXPECTED_WEIGHT_COUNTS = {5: 44, 3: 14, 1: 51, 0: 1}
+EXPECTED_POAM_ELIGIBLE_NOT_MET = 46
+
+
+def die(msg: str) -> None:
+    print(f"test-sprs-score: error: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def main() -> None:
+    ogrl = os.environ.get("OGRL", "ogrl")
+    if not shutil.which(ogrl):
+        die(f"{ogrl!r} not found on PATH")
+
+    library = Path(os.environ.get("OGRL_LIBRARY", DEFAULT_LIBRARY))
+    if not library.is_dir():
+        die(f"library not found at {library}")
+
+    tmp = tempfile.mkdtemp(prefix="sprs-test-")
+    try:
+        r = subprocess.run(
+            [ogrl, "render", "ssp", str(BUNDLE), "--library", str(library), "--out", tmp],
+            capture_output=True,
+            text=True,
+        )
+        if r.returncode != 0:
+            die(f"ogrl render ssp failed:\n{r.stderr}")
+        with open(Path(tmp) / "ssp.json", encoding="utf-8") as f:
+            doc = json.load(f)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    sprs = doc.get("sprs")
+    if sprs is None:
+        die("ssp.json has no sprs object (ogrl-rs build must include adversitydotdev/ogrl-rs#14)")
+
+    for key, expected in (
+        ("max_score", EXPECTED_MAX_SCORE),
+        ("score", EXPECTED_SCORE),
+        ("met", EXPECTED_MET),
+        ("not_met", EXPECTED_NOT_MET),
+    ):
+        actual = sprs.get(key)
+        if actual != expected:
+            die(f"sprs.{key} is {actual!r}, expected {expected!r}")
+
+    items = sprs.get("poam", {}).get("items")
+    if not isinstance(items, list):
+        die("sprs.poam.items missing")
+
+    not_met = [i for i in items if i.get("state") != "met"]
+    weight_counts = Counter(i["points"] for i in not_met)
+    for weight, count in EXPECTED_WEIGHT_COUNTS.items():
+        if weight_counts.get(weight, 0) != count:
+            die(
+                f"NOT MET weight-{weight} count is {weight_counts.get(weight, 0)}, "
+                f"expected {count} (full breakdown: {dict(weight_counts)})"
+            )
+
+    eligible = sum(1 for i in not_met if i.get("eligible"))
+    if eligible != EXPECTED_POAM_ELIGIBLE_NOT_MET:
+        die(f"POA&M-eligible NOT MET count is {eligible}, expected {EXPECTED_POAM_ELIGIBLE_NOT_MET}")
+
+    print(
+        f"test-sprs-score: ok (score {EXPECTED_SCORE}/{EXPECTED_MAX_SCORE}, "
+        f"{EXPECTED_POAM_ELIGIBLE_NOT_MET} POA&M-eligible NOT MET)"
+    )
+
+
+if __name__ == "__main__":
+    main()
