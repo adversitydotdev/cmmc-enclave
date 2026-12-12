@@ -42,9 +42,12 @@ workspace_admin_email = "admin@example.com"
 # fathom_seed_bundle_path = "../../../seed.tar.gz"
 # ogrl_library_ref        = "5c0987730e2af897d0071cd3826f1c3c4faf8926"
 
-# Fathom read roles (#32). After creating each aws_role connection in Fathom, copy its
-# ExternalId here and apply again.
+# Fathom read roles (#32). Trust uses the stack TaskRoleArn output by default. After
+# creating each aws_role connection in Fathom, copy its ExternalId here and apply again.
 # fathom_read_external_ids = { workload = ["..."], grc = ["..."] }
+# fathom_read_task_role_pattern = "fathom-TaskRole-*"  # override only when TaskRoleArn is unavailable
+
+# grc_interface_endpoint_services = []  # disable PrivateLink endpoints in the Fathom VPC
 
 # Idle Workspace account suspension (#51, 3.5.6). Default is report only; "suspend" is a
 # deliberate switch and needs the write scope delegated to the idle service account.

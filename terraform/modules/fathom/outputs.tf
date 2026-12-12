@@ -3,6 +3,11 @@ output "vpc_id" {
   value       = data.aws_vpc.fathom.id
 }
 
+output "task_role_arn" {
+  description = "ECS task role ARN from the Fathom stack (TaskRoleArn output)."
+  value       = aws_cloudformation_stack.fathom.outputs["TaskRoleArn"]
+}
+
 output "stack_id" {
   description = "CloudFormation stack ID."
   value       = aws_cloudformation_stack.fathom.id

@@ -1548,6 +1548,9 @@ globalThis.WIZARD_DATA = {
    "fathom_template_sha256": {
     "required": false
    },
+   "grc_interface_endpoint_services": {
+    "required": false
+   },
    "group_members": {
     "required": false
    },

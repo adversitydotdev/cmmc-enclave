@@ -1,6 +1,7 @@
 # Read-only role that Fathom assumes through its aws_role connection (RFC 0005 section 5).
-# fathom-aws 0.3.0 asks for SecurityAudit plus iam:GenerateCredentialReport. Fathom's task
-# role may only assume roles tagged ogrl-integration=true (deploy/aws/template.yaml TaskRole).
+# fathom-aws 0.3.0 asks for SecurityAudit plus iam:GenerateCredentialReport. Trust is the
+# stack TaskRoleArn (ArnEquals) when task_role_arn is set. Fathom's task role may only assume
+# roles tagged ogrl-integration=true (deploy/aws/template.yaml TaskRole).
 
 data "aws_partition" "current" {}
 
@@ -23,10 +24,21 @@ data "aws_iam_policy_document" "trust" {
       type        = "AWS"
       identifiers = ["arn:${local.trusted_partition}:iam::${var.grc_account_id}:root"]
     }
-    condition {
-      test     = "ArnLike"
-      variable = "aws:PrincipalArn"
-      values   = ["arn:${local.trusted_partition}:iam::${var.grc_account_id}:role/${var.task_role_name_pattern}"]
+    dynamic "condition" {
+      for_each = var.task_role_arn != "" ? [1] : []
+      content {
+        test     = "ArnEquals"
+        variable = "aws:PrincipalArn"
+        values   = [var.task_role_arn]
+      }
+    }
+    dynamic "condition" {
+      for_each = var.task_role_arn == "" && var.task_role_name_pattern != "" ? [1] : []
+      content {
+        test     = "ArnLike"
+        variable = "aws:PrincipalArn"
+        values   = ["arn:${local.trusted_partition}:iam::${var.grc_account_id}:role/${var.task_role_name_pattern}"]
+      }
     }
     dynamic "condition" {
       for_each = length(var.external_ids) > 0 ? [1] : []
@@ -49,6 +61,10 @@ resource "aws_iam_role" "fathom_read" {
   tags = merge(var.tags, { "ogrl-integration" = "true" })
 
   lifecycle {
+    precondition {
+      condition     = var.task_role_arn != "" || var.task_role_name_pattern != ""
+      error_message = "Set task_role_arn or task_role_name_pattern."
+    }
     precondition {
       condition     = var.tier == "standard" && local.partition == local.trusted_partition
       error_message = "Fathom runs in a commercial account, so a ${local.partition} role cannot trust it. For ITAR use IAM Roles Anywhere (decision #7), which is not built."

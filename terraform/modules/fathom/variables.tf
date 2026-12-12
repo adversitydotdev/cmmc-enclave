@@ -232,3 +232,9 @@ variable "seed_bundle_uri" {
   type        = string
   default     = ""
 }
+
+variable "grc_interface_endpoint_services" {
+  description = "Interface VPC endpoint service suffixes (com.amazonaws.<region>.<suffix>) in the Fathom stack VPC. Each endpoint bills per AZ-hour (about $7 per AZ per month in us-east-1). An empty list creates no endpoints."
+  type        = list(string)
+  default     = ["sts", "kms", "logs", "ecr.api", "ecr.dkr", "secretsmanager", "ssm", "sqs"]
+}

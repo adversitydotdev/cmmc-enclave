@@ -243,19 +243,19 @@ Monthly USD, list prices, no discounts, no tax, no labor. Modeled November 23, 2
 | **Standard tier** | | | |
 | AWS fixed (10 workload interface endpoint-AZs, 8 CMKs) | 81 | 81 | 81 |
 | AWS usage (Config, GuardDuty, Security Hub, log storage, flow logs, KMS requests, Lambda) | 83 | 116 | 246 |
-| Fathom (template idle + ALB + WAF + grc endpoints + NAT + logs) | 144 | 144 | 164 |
-| **AWS total** | **308** | **341** | **491** |
+| Fathom (template idle + ALB + WAF + grc endpoints + NAT + logs) | 159 | 159 | 179 |
+| **AWS total** | **323** | **356** | **506** |
 | Workspace Enterprise Plus + Assured Controls Plus (reseller list, $65/user, not a Google quote) | 650 | 1,625 | 6,500 |
-| **Standard total** | **~958** | **~1,968** | **~6,988** |
+| **Standard total** | **~973** | **~1,983** | **~7,003** |
 | Fallback: Enterprise Plus + Assured Controls (reseller list, $55/user), total | ~850 | ~1,710 | ~5,980 |
 | **ITAR tier** | | | |
 | AWS fixed (GovCloud endpoints $0.0125/hr) | 99 | 99 | 99 |
 | AWS usage in GovCloud (GovCloud rates) | 101 | 142 | 304 |
 | Commercial remnant (mgmt, log archive, grc; 40% of standard usage lines + 3 CMKs) | 36 | 50 | 101 |
-| Fathom (commercial, same as standard) | 144 | 144 | 164 |
-| **AWS total** | **380** | **434** | **669** |
+| Fathom (commercial, same as standard) | 159 | 159 | 179 |
+| **AWS total** | **395** | **449** | **684** |
 | Workspace EP + ACP (same list) | 650 | 1,625 | 6,500 |
-| **ITAR total before CSE** | **~1,028** | **~2,058** | **~7,168** |
+| **ITAR total before CSE** | **~1,043** | **~2,073** | **~7,183** |
 | CSE key service, Flowcrypt published list (EUR) | 67 | 117 | 217 |
 | CSE key service, Thales, Virtru, Fortanix and others | quote | quote | quote |
 | CSE key service, self-built (our estimate, unsourced) | 100 to 300 infra plus engineering | same | same |
@@ -276,8 +276,8 @@ Enterprise Plus, Assured Controls, and Assured Controls Plus are quote based. On
 - Log archive growth: 6.5 / 13 / 49 GB a month (CloudTrail, Config, flow logs, and Workspace audit logs at 0.05 GB per user), kept 12 months in S3 Standard with Object Lock (no extra Object Lock fee).
 - Workspace audit collector: 5 minute schedule, Lambda and logs about $2.
 - KMS: 8 customer managed keys at $1 each, 1M / 2M / 5M requests a month at $0.03 per 10k. Rotation fees not modeled.
-- Interface endpoints at $0.01 per endpoint-AZ-hour ($7.30 a month): workload account 5 endpoints in 2 AZs, grc account 6 endpoints in 1 AZ (in the Fathom line). Endpoint data $0.01 per GB, assumed negligible.
-- Fathom: [template](https://github.com/adversitydotdev/fathom/blob/main/deploy/aws/template.yaml) idle $26.26, plus ALB $23.73 and one LCU ($5.84), plus a regional Web ACL ($5 plus $1 per rule, three rules plus the rate limit in Terraform), plus 6 grc endpoints ($43.80), plus $3 for logs and DNS. At 100 users the task goes to medium (+$8.51) and the database to `db.t4g.small` (+$11.68). Evidence S3 is 5 GB, then 20 GB.
+- Interface endpoints at $0.01 per endpoint-AZ-hour ($7.30 a month): workload account 5 endpoints in 2 AZs, grc account 8 interface endpoints in 1 AZ (Terraform `grc_interface_endpoint_services`, in the Fathom line). Endpoint data $0.01 per GB, assumed negligible.
+- Fathom: [template](https://github.com/adversitydotdev/fathom/blob/main/deploy/aws/template.yaml) idle $26.26, plus ALB $23.73 and one LCU ($5.84), plus a regional Web ACL ($5 plus $1 per rule, three rules plus the rate limit in Terraform), plus 8 grc interface endpoints ($58.40), plus $3 for logs and DNS. At 100 users the task goes to medium (+$8.51) and the database to `db.t4g.small` (+$11.68). Evidence S3 is 5 GB, then 20 GB.
 - ITAR commercial remnant: GovCloud holds management, log archive, security, and workload accounts. Commercial keeps a management, log archive, and grc account for Fathom, at 40% of the commercial usage lines. This split is our assumption.
 - Inspector (ECR image and Lambda scanning for 3.11.2): a few dollars a month at this scale (tens of images, a handful of functions), not broken out in the table; see [Inspector pricing](https://aws.amazon.com/inspector/pricing/).
 - Free: Organizations, IAM Identity Center, IAM Roles Anywhere with an external CA trust anchor. A Private CA trust anchor adds $50 a month (short-lived mode) or $400 (general purpose).

@@ -31,10 +31,21 @@ variable "grc_account_id" {
   }
 }
 
-variable "task_role_name_pattern" {
-  description = "IAM role name (wildcards allowed) of the Fathom ECS task role in grc. The template names no role, so CloudFormation generates <stack name>-TaskRole-<suffix>. When the template outputs the task role ARN (fathom#13) this becomes an exact name."
+variable "task_role_arn" {
+  description = "Exact ARN of the Fathom ECS task role in grc (stack TaskRoleArn output). Preferred trust condition; set from the fathom module output."
   type        = string
-  default     = "fathom-TaskRole-*"
+  default     = ""
+
+  validation {
+    condition     = var.task_role_arn != "" || var.task_role_name_pattern != ""
+    error_message = "Set task_role_arn or task_role_name_pattern."
+  }
+}
+
+variable "task_role_name_pattern" {
+  description = "IAM role name pattern (wildcards allowed) for the Fathom task role in grc. Used only when task_role_arn is empty; for overrides or stacks without TaskRoleArn output."
+  type        = string
+  default     = ""
 }
 
 variable "external_ids" {
