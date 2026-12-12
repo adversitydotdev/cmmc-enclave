@@ -1548,6 +1548,21 @@ globalThis.WIZARD_DATA = {
    "fathom_template_sha256": {
     "required": false
    },
+   "grc_dns_firewall_action": {
+    "required": false
+   },
+   "grc_dns_firewall_extra_allowed_domains": {
+    "required": false
+   },
+   "grc_dns_firewall_include_github_library": {
+    "required": false
+   },
+   "grc_dns_firewall_integration_egress_domains": {
+    "required": false
+   },
+   "grc_dns_firewall_log_retention_days": {
+    "required": false
+   },
    "group_members": {
     "required": false
    },

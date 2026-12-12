@@ -35,3 +35,8 @@ output "backup_vault_arns" {
     log_archive = aws_backup_vault.log_archive.arn
   }
 }
+
+output "grc_log_destination_arn" {
+  description = "Cross-account CloudWatch log destination for grc subscriptions (Resolver query logs, #61)."
+  value       = aws_cloudwatch_log_destination.grc.arn
+}

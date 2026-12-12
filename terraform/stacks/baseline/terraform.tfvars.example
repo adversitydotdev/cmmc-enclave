@@ -46,6 +46,12 @@ workspace_admin_email = "admin@example.com"
 # ExternalId here and apply again.
 # fathom_read_external_ids = { workload = ["..."], grc = ["..."] }
 
+# DNS Firewall on the grc VPC (#61). Defaults: ALERT catch-all, integration egress from manifests.
+# grc_dns_firewall_action = "ALERT"
+# grc_dns_firewall_integration_egress_domains = ["*.amazonaws.com", "api.github.com", "*.okta.com"]
+# grc_dns_firewall_extra_allowed_domains = ["admin.googleapis.com", "www.googleapis.com"]
+# grc_dns_firewall_include_github_library = true
+
 # Idle Workspace account suspension (#51, 3.5.6). Default is report only; "suspend" is a
 # deliberate switch and needs the write scope delegated to the idle service account.
 # workspace_idle_mode              = "report"
