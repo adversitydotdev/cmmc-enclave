@@ -2,7 +2,7 @@ type: implementation
 id: implementation--dev.adversity.cmmc-enclave.organization.ogrl-cr-06
 spec_version: "0.2.0"
 created: "2026-11-23T00:00:00Z"
-modified: "2026-11-29T00:00:00Z"
+modified: "2026-11-29T12:00:00Z"
 component_ref: component--dev.adversity.cmmc-enclave.organization
 control_ref: control--ogrl-cr-06
 external_references:
@@ -27,10 +27,10 @@ narrative: >-
   masking on workload application log groups as a backstop (not a
   FIPS control), denies Session Manager on hosts tagged cui=true
   with a documented break-glass path (docs/runbook/workload.md),
-  routes new workload application logs to S3 over s3-fips (#62), and
-  reserves GovCloud for the ITAR tier. Evidence is the inventory,
-  the quarterly sample record, and Terraform or runbook updates
-  after review.
+  routes workload application logs to the log archive over s3-fips
+  (#62), and reserves GovCloud for the ITAR tier. Evidence is the
+  inventory, the quarterly sample record, and Terraform or runbook
+  updates after review.
 owner_ref: party--dev.adversity.cmmc-enclave.ssp-signer
 responsibility: provider
-status: planned
+status: implemented

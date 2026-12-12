@@ -5,7 +5,7 @@ Requirement,Title,OGRL controls,AWS,Google Workspace,Fathom,Endpoints,Organizati
 3.1.4,Separate the duties of individuals to reduce the risk of malevolent activity without collusion.,ogrl-ac-08,Shared,Shared,—,—,Customer (planned),yes,partial
 3.1.5,"Employ the principle of least privilege, including for specific security functions and privileged accounts.",ogrl-ac-03 ogrl-ac-07,Shared,Shared,—,—,Customer (planned),yes,partial
 3.1.6,Use non-privileged accounts or roles when accessing nonsecurity functions.,ogrl-ac-07,Shared,Shared,—,—,Customer (planned),yes,partial
-3.1.7,Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.,ogrl-ac-07 ogrl-lm-01,Shared,Shared,—,Customer (planned),Customer (planned),yes,partial
+3.1.7,Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.,ogrl-ac-07 ogrl-lm-01,Shared,Shared,—,Customer (planned),Customer (partial),yes,partial
 3.1.8,Limit unsuccessful logon attempts.,ogrl-ac-14,Shared (partial),Shared (partial),—,Customer (planned),Customer (planned),yes,partial
 3.1.9,Provide privacy and security notices consistent with applicable CUI rules.,ogrl-ac-16,—,—,—,Customer (planned),Customer (planned),yes,planned
 3.1.10,Use session lock with pattern-hiding displays to prevent access and viewing of data after a period of inactivity.,ogrl-ac-10,Shared,Shared,—,Customer (planned),Customer (planned),yes,partial
@@ -24,9 +24,9 @@ Requirement,Title,OGRL controls,AWS,Google Workspace,Fathom,Endpoints,Organizati
 3.2.1,"Ensure that managers, systems administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, standards, and procedures related to the security of those systems.",ogrl-gv-09 ogrl-hr-07,—,—,—,—,Customer (planned),yes,planned
 3.2.2,Ensure that personnel are trained to carry out their assigned information security-related duties and responsibilities.,ogrl-hr-08,—,—,—,—,Customer (planned),yes,planned
 3.2.3,Provide security awareness training on recognizing and reporting potential indicators of insider threat.,ogrl-hr-09,—,—,—,—,Customer (planned),yes,planned
-3.3.1,"Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.",ogrl-lm-01,Shared,Shared,—,Customer (planned),Customer (planned),yes,partial
-3.3.2,"Ensure that the actions of individual system users can be uniquely traced to those users, so they can be held accountable for their actions.",ogrl-ac-13 ogrl-lm-01,Shared,Shared,Customer (planned),Customer (planned),Customer (planned),yes,partial
-3.3.3,Review and update logged events.,ogrl-lm-01,Shared,Shared,—,Customer (planned),Customer (planned),yes,partial
+3.3.1,"Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.",ogrl-lm-01,Shared,Shared,—,Customer (planned),Customer,yes,partial
+3.3.2,"Ensure that the actions of individual system users can be uniquely traced to those users, so they can be held accountable for their actions.",ogrl-ac-13 ogrl-lm-01,Shared,Shared,Customer (planned),Customer (planned),Customer (partial),yes,partial
+3.3.3,Review and update logged events.,ogrl-lm-01,Shared,Shared,—,Customer (planned),Customer,yes,partial
 3.3.4,Alert in the event of an audit logging process failure.,ogrl-lm-06,Shared,Shared,—,—,Customer (planned),yes,partial
 3.3.5,"Correlate audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity.",ogrl-lm-04 ogrl-lm-08,Shared,Shared (partial),—,—,Customer (planned),yes,partial
 3.3.6,Provide audit record reduction and report generation to support on-demand analysis and reporting.,ogrl-lm-08,Shared,Shared,—,—,Customer (planned),yes,partial
@@ -96,7 +96,7 @@ Requirement,Title,OGRL controls,AWS,Google Workspace,Fathom,Endpoints,Organizati
 3.13.8,Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards.,ogrl-cr-01,Shared,Shared,—,Customer (planned),Customer (planned),yes,partial
 3.13.9,Terminate network connections associated with communications sessions at the end of the sessions or after a defined period of inactivity.,ogrl-ac-10,Shared,Shared,—,Customer (planned),Customer (planned),yes,partial
 3.13.10,Establish and manage cryptographic keys for cryptography employed in organizational systems.,ogrl-cr-02,Shared,Inherited (Google),—,Customer (planned),Customer (planned),yes,partial
-3.13.11,Employ FIPS-validated cryptography when used to protect the confidentiality of CUI.,ogrl-cr-06,Shared,Inherited (Google),—,Customer (planned),Customer (planned),yes,partial
+3.13.11,Employ FIPS-validated cryptography when used to protect the confidentiality of CUI.,ogrl-cr-06,Shared,Inherited (Google),—,Customer (planned),Customer,yes,partial
 3.13.12,Prohibit remote activation of collaborative computing devices and provide indication of devices in use to users present at the device.,ogrl-vm-07,—,Shared,—,Customer (planned),Customer (planned),yes,partial
 3.13.13,Control and monitor the use of mobile code.,ogrl-vm-08,—,Shared,—,Customer (planned),Customer (planned),yes,partial
 3.13.14,Control and monitor the use of Voice over Internet Protocol (VoIP) technologies.,ogrl-vm-09,—,Inherited (Google),—,Customer (planned),Customer (planned),yes,partial

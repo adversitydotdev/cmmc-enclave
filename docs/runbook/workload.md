@@ -1,6 +1,65 @@
-# Workload AWS runbook (Session Manager break-glass)
+# Workload AWS runbook
 
-Manual steps for the workload account where Terraform cannot enforce behavior by itself. Source of truth for automation is the `workload_cui_path` and `identity` modules (#46).
+Manual steps and application patterns for the workload account where Terraform cannot enforce behavior by itself. Source of truth for automation is the `workload_cui_path`, `workload_application_logs`, and `identity` modules.
+
+## Application logs (S3 over s3-fips)
+
+Workload **application** logs that could carry CUI must not use CloudWatch Logs in commercial regions (no FIPS PrivateLink). Ship them to the KMS-encrypted log archive bucket instead. **Infrastructure and metadata** logs (for example container agent diagnostics, VPC flow logs, AWS service logs without application payloads) may stay in CloudWatch.
+
+Terraform provides:
+
+- `s3-fips` interface endpoint on the workload VPC (standard tier).
+- IAM role `${name_prefix}-workload-application-log-shipper` in the workload account.
+- S3 prefix `workload-application-logs/` on the log archive bucket (SSE-KMS with the logs CMK).
+- Glue table `workload_application_logs` and Athena saved query `weekly-workload-application-errors`.
+
+### Object layout
+
+```
+s3://<log-archive-bucket>/workload-application-logs/source=<name>/dt=YYYY-MM-DD/<unique>.jsonl.gz
+```
+
+Each line is one JSON object. Recommended fields: `timestamp`, `level`, `message`, `logger`, `host`, `trace_id`. Do not log CUI payloads.
+
+When you add a new `source=` value, append it to `projection.source.values` on the Glue table in `terraform/modules/logging/workload_application_logs_table.tf` and apply.
+
+### Fluent Bit (sidecar or daemon)
+
+Prerequisites on the host or task:
+
+1. Attach the shipper role to the task instance profile or ECS task role (or chain `sts:AssumeRole` from the runtime role).
+2. Set `AWS_USE_FIPS_ENDPOINT=true` so the AWS SDK targets `s3-fips` and uses the VPC interface endpoint.
+3. Set `AWS_REGION` to the enclave home region.
+
+Example output section (adjust `source` tag and bucket name from terraform outputs):
+
+```ini
+[OUTPUT]
+    Name                  s3
+    Match                 application.*
+    bucket                <log-archive-bucket-name>
+    region                <home-region>
+    s3_key_format         /workload-application-logs/source=application/dt=%Y-%m-%d/$UUID.json.gz
+    compression           gzip
+    content_type          application/x-ndjson
+    total_file_size       10M
+    upload_timeout        10m
+    use_put_object        On
+    store_dir             /var/fluent-bit/s3
+    auto_retry_requests   true
+```
+
+Use the shipper role as the task or instance profile. With recent Fluent Bit AWS S3 output versions, set SSE-KMS on PutObject to the logs CMK (see plugin `sse_kms_key_id` or equivalent). Confirm against the Fluent Bit version you run.
+
+Point the application at Fluent Bit forward/tcp or a log file `[INPUT]` on the same host. Do not configure the `awslogs` driver for application output.
+
+### Application writes directly
+
+Use the AWS SDK with `use_fips_endpoint=True` (or `AWS_USE_FIPS_ENDPOINT=true`) and the shipper role credentials. Call `PutObject` on keys under `workload-application-logs/` with `ServerSideEncryption=aws:kms` and the logs CMK ARN. Prefer gzip JSON lines for large volumes.
+
+### Search
+
+In the log archive account, run saved query `weekly-workload-application-errors` in workgroup `${name_prefix}-audit`, or ad hoc SQL against `${name_prefix}_audit.workload_application_logs`.
 
 ## Session Manager on CUI hosts
 
@@ -38,6 +97,8 @@ Use when serial console is unavailable or the instance is unhealthy.
 4. Decommission the old instance after backup verification.
 
 Do not re-enable Session Manager on the CUI instance. Remove `cui=true` only after the instance no longer holds CUI.
+
+Session Manager transcripts stay in CloudWatch with data protection masking; they are not application logs.
 
 ## Evidence
 
