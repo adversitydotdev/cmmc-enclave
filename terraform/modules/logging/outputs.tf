@@ -35,3 +35,13 @@ output "backup_vault_arns" {
     log_archive = aws_backup_vault.log_archive.arn
   }
 }
+
+output "cloudwatch_log_retention_days" {
+  description = "CloudWatch Logs retention used for enclave audit logs (AU policy)."
+  value       = var.cloudwatch_log_retention_days
+}
+
+output "fathom_log_destination_arn" {
+  description = "CloudWatch Logs destination for Fathom application and RDS logs from grc."
+  value       = aws_cloudwatch_log_destination.fathom.arn
+}
