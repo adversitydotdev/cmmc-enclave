@@ -151,9 +151,9 @@ def render_evidence_index(evidence: list[dict], path: Path) -> None:
         ]
         for e in evidence:
             lines.append(
-                f"| {e['id']} | {e.get('name') or '—'} | {e.get('method') or '—'} "
-                f"| {e.get('valid_from') or '—'} | {e.get('valid_until') or '—'} "
-                f"| {e.get('digest') or '—'} | {e['path']} |"
+                f"| {e['id']} | {e.get('name') or 'n/a'} | {e.get('method') or 'n/a'} "
+                f"| {e.get('valid_from') or 'n/a'} | {e.get('valid_until') or 'n/a'} "
+                f"| {e.get('digest') or 'n/a'} | {e['path']} |"
             )
         lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -208,9 +208,71 @@ def write_disclaimers_placeholder(path: Path) -> None:
         "<!-- PLACEHOLDER FOR DAVID: Legal disclaimer and assessor-facing "
         "wording to be reviewed by David or counsel before any assessor "
         "submission. Do not remove this marker until review is complete. -->\n\n"
-        "_Reserved — not reviewed for v0.1.0._\n",
+        "_Reserved: not reviewed for v0.1.0._\n",
         encoding="utf-8",
     )
+
+
+def write_sprs_outputs(ssp_dir: Path, sprs_dir: Path) -> None:
+    ssp_json = ssp_dir / "ssp.json"
+    ssp_md = ssp_dir / "ssp.md"
+    if not ssp_json.is_file():
+        die(f"missing {ssp_json} after ogrl render ssp")
+    with open(ssp_json, encoding="utf-8") as f:
+        doc = json.load(f)
+    sprs = doc.get("sprs")
+    if sprs is None:
+        die(
+            "ssp.json has no sprs object (ogrl-rs build must include "
+            "adversitydotdev/ogrl-rs#14)"
+        )
+    sprs_dir.mkdir(parents=True, exist_ok=True)
+    (sprs_dir / "sprs.json").write_text(
+        json.dumps(sprs, indent=2) + "\n", encoding="utf-8"
+    )
+
+    md_lines = ["# CMMC SPRS summary", ""]
+    if ssp_md.is_file():
+        lines = ssp_md.read_text(encoding="utf-8").splitlines()
+        in_section = False
+        for line in lines:
+            if line.startswith("## CMMC SPRS"):
+                in_section = True
+                continue
+            if in_section:
+                if line.startswith("## ") and not line.startswith("## CMMC"):
+                    break
+                md_lines.append(line)
+        if len(md_lines) <= 2:
+            in_section = False
+    if len(md_lines) <= 2:
+        score = sprs.get("score")
+        max_score = sprs.get("max_score")
+        met = sprs.get("met")
+        not_met = sprs.get("not_met")
+        md_lines += [
+            f"SPRS score: {score} / {max_score}",
+            f"Requirements met: {met} ({not_met} not met)",
+            "",
+        ]
+        poam = sprs.get("poam") or {}
+        if poam.get("overall_eligible") is not None:
+            md_lines.append(
+                f"POA&M eligible (32 CFR 170.21): "
+                f"{'yes' if poam.get('overall_eligible') else 'no'}"
+            )
+            md_lines.append("")
+
+    md_lines += [
+        "Full methodology and a worked example for the template bundle: "
+        "[docs/sprs.md](https://github.com/adversitydotdev/cmmc-enclave/"
+        "blob/main/docs/sprs.md) in cmmc-enclave.",
+        "",
+        "Fathom must show the same score and weights for this graph "
+        "(adversitydotdev/fathom#27).",
+        "",
+    ]
+    (sprs_dir / "sprs.md").write_text("\n".join(md_lines), encoding="utf-8")
 
 
 def write_readme(out: Path, bundle: Path, library: Path, srm_source: str) -> None:
@@ -224,6 +286,7 @@ def write_readme(out: Path, bundle: Path, library: Path, srm_source: str) -> Non
         "| File / directory | Source |",
         "|---|---|",
         "| `ssp/ssp.md`, `ssp/ssp.json` | `ogrl render ssp` |",
+        "| `sprs/sprs.md`, `sprs/sprs.json` | SPRS block from `ogrl render ssp` |",
         "| `oscal/*.json` | "
         f"`ogrl render oscal --framework {FRAMEWORK}` |",
         f"| `srm/srm.md`, `srm/srm.csv` | {srm_source} |",
@@ -237,7 +300,7 @@ def write_readme(out: Path, bundle: Path, library: Path, srm_source: str) -> Non
         "",
         "- Asset inventory with CMMC asset categories (Fathom SPA, D6)",
         "- Affirmation record and reassessment scheduling",
-        "- SPRS score presentation (must match OSCAL; see ogrl-rs#14)",
+        "- SPRS UI and exports (must match `sprs/`; see ogrl-rs#14)",
         "- POA&M workflow UI (OSCAL `poam.json` is included under `oscal/`)",
         "- Boundary and CUI data-flow diagrams when uploaded",
         "",
@@ -276,6 +339,7 @@ def main() -> None:
 
     run([a.ogrl, "render", "ssp", str(bundle), "--library", str(lib),
          "--out", str(ssp_out)])
+    write_sprs_outputs(ssp_out, out / "sprs")
     run([a.ogrl, "render", "oscal", str(bundle), "--library", str(lib),
          "--framework", FRAMEWORK, "--out", str(oscal_out)])
 
