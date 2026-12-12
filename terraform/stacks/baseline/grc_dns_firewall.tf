@@ -53,7 +53,7 @@ module "grc_dns_firewall" {
 
   name_prefix = var.name_prefix
   tags        = var.tags
-  vpc_id = module.fathom.vpc_id
+  vpc_id      = module.fathom.vpc_id
 
   action                     = var.grc_dns_firewall_action
   integration_egress_domains = var.grc_dns_firewall_integration_egress_domains
