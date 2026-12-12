@@ -235,6 +235,8 @@ class TestStages(Harness):
         text = self.out.getvalue()
         self.assertIn("Stage timing", text)
         self.assertIn("within the one-hour objective", text)
+        self.assertIn("terraform+bootstrap", text)
+        self.assertIn("vendor waits", text)
 
     def test_over_objective_flagged(self):
         step = [0]
@@ -246,6 +248,14 @@ class TestStages(Harness):
         with mock.patch("bootstrap_script.now", jump):
             b.run_all()
         self.assertIn("OVER the one-hour objective", self.out.getvalue())
+
+    def test_timing_csv_written(self):
+        out_csv = self.cfg / "timing.csv"
+        b = self.make(timing_path=out_csv, wizard_seconds=120)
+        with mock.patch.object(b, "export_timing_csv", wraps=b.export_timing_csv) as ex:
+            b.run_all()
+        self.assertTrue(ex.called)
+        self.assertIn(str(out_csv), self.out.getvalue())
 
     def test_local_state_warning_and_backend_config(self):
         self.make().run_all(only="org")
@@ -524,7 +534,8 @@ class TestPreflight(Harness):
                 self.assertLessEqual(set(json.loads(f.read_text())), declared, f.name)
         # the variables bootstrap itself writes or sets are declared by baseline
         self.assertLessEqual({"account_ids", "organization_id", "organization_root_id",
-                              "fathom_enable_services", "fathom_seed_bundle_path", "ogrl_library_ref"},
+                              "fathom_enable_services", "fathom_seed_bundle_path", "ogrl_library_ref",
+                              "sandbox_mode"},
                              bs.declared_variables(REPO / "terraform/stacks/baseline"))
 
     def test_library_ref_default_matches_ci(self):

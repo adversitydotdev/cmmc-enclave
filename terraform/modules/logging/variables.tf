@@ -70,8 +70,14 @@ variable "kms_key_arns" {
   })
 }
 
+variable "sandbox_mode" {
+  description = "Sandbox-only: relax log archive Object Lock to governance mode with 1-day retention so the bucket can be emptied for teardown. Requires the stack name_prefix to contain sandbox."
+  type        = bool
+  default     = false
+}
+
 variable "object_lock_retention_days" {
-  description = "Compliance-mode Object Lock default retention on the log archive bucket (3.3.8)."
+  description = "Compliance-mode Object Lock default retention on the log archive bucket (3.3.8). Ignored when sandbox_mode is true (forced to 1 day)."
   type        = number
   default     = 365
 

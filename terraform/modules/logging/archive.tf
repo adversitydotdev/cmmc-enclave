@@ -11,6 +11,10 @@ locals {
   trail_arn   = "arn:${local.partition}:cloudtrail:${var.home_region}:${local.mgmt_id}:trail/${local.trail_name}"
   archive_arn = "arn:${local.partition}:s3:::${local.archive}"
   all_ids     = values(var.account_ids)
+
+  archive_object_lock_mode           = var.sandbox_mode ? "GOVERNANCE" : "COMPLIANCE"
+  archive_object_lock_retention_days = var.sandbox_mode ? 1 : var.object_lock_retention_days
+  archive_force_destroy              = var.sandbox_mode
 }
 
 # ---- Log archive bucket (3.3.1, 3.3.8, 3.3.9) ----
@@ -19,7 +23,7 @@ resource "aws_s3_bucket" "archive" {
   provider            = aws.log_archive
   bucket              = local.archive
   object_lock_enabled = true
-  force_destroy       = false
+  force_destroy       = local.archive_force_destroy
   #checkov:skip=CKV_AWS_144:Cross-region replication is not required; Object Lock plus versioning protect the archive and region is fixed per tier.
   #checkov:skip=CKV2_AWS_62:Event notifications are not needed on the archive.
 }
@@ -39,8 +43,8 @@ resource "aws_s3_bucket_object_lock_configuration" "archive" {
 
   rule {
     default_retention {
-      mode = "COMPLIANCE"
-      days = var.object_lock_retention_days
+      mode = local.archive_object_lock_mode
+      days = local.archive_object_lock_retention_days
     }
   }
 
@@ -99,7 +103,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "archive" {
     }
 
     noncurrent_version_expiration {
-      noncurrent_days = var.object_lock_retention_days + 30
+      noncurrent_days = local.archive_object_lock_retention_days + 30
     }
   }
 

@@ -45,6 +45,12 @@ module "logging" {
   enclave_bucket_arns   = var.enclave_bucket_arns
   notification_emails   = var.notification_emails
   break_glass_user_name = var.break_glass_user_name
+  sandbox_mode          = var.sandbox_mode
+}
+
+output "sandbox_mode_active" {
+  description = "Present when sandbox_mode relaxed log archive Object Lock. Shown on terraform plan."
+  value       = module.logging.sandbox_mode_active
 }
 
 output "log_archive_bucket_arn" {

@@ -16,6 +16,8 @@ tags = {
   data-classification = "cui"
 }
 
+# sandbox_mode = true   # only in a sandbox org: name_prefix must contain "sandbox"; governance Object Lock, 1-day retention
+
 # Identity Center users (SCIM-provisioned from Google Workspace) per group.
 # group_members = {
 #   enclave-admins   = ["alice@example.com"]
