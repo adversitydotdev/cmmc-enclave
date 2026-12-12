@@ -18,7 +18,7 @@ resource:
     algorithm: sha-256
     value: d0c818adddac387e3d592fc8cd6f807204988b53ecc251151e5ff7f560000823
   media_type: text/markdown
-  uri: ../policy/audit-accountability.md
+  uri: policy/audit-accountability.md
 review_interval: annual
 status: draft
 version: "0.1"

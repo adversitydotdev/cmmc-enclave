@@ -351,7 +351,7 @@
     // 2b. Answer-driven implementation rows (may include {{ placeholders }}).
     applyImplementationWhen(files, answers);
 
-    // 3. {{ name }} placeholders in org/, policy/ and procedure/.
+    // 3. {{ name }} placeholders in org/ (including policy/ and procedure/ documents).
     for (const path of Object.keys(files)) {
       if (path === "parameters.yaml") continue;
       files[path] = files[path].replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (m, name) => {
@@ -455,7 +455,7 @@
     }
     steps.push("After Fathom is up, create each aws_role connection in Fathom, copy its ExternalId into fathom_read_external_ids, and apply baseline again.");
     steps.push(`Enroll enclave endpoints${a.mdm === "existing" ? ` in ${a.mdm_product || "your MDM"}` : ""}${a.edr === "existing" ? ` and ${a.edr_product || "your EDR"}` : ""}. Deploy login banner and session lock per docs/endpoints-mdm.md in MDM. Endpoints, sites (${a.sites}) and policies stay your responsibility.`);
-    steps.push(`Review the gaps in Fathom, adopt the policies in ogrl/policy, and have ${a.ssp_signer_name} (${a.ssp_signer_title}) sign the SSP.`);
+    steps.push(`Review the gaps in Fathom, adopt the policies in ogrl/org/policy, and have ${a.ssp_signer_name} (${a.ssp_signer_title}) sign the SSP.`);
     steps.forEach((s, i) => L.push(`${i + 1}. [ ] ${s}`));
     L.push("");
 

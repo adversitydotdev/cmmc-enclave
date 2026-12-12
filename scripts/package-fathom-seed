@@ -4,9 +4,9 @@
 Usage: scripts/package-fathom-seed <ogrl-dir> <out.tar.gz> --library-ref SHA
                                    [--allow-unrendered]
 
-<ogrl-dir> is the wizard's output (or ogrl/ itself for a dry run): org/ plus the
-policy/ and procedure/ documents that org/policy and org/procedure objects point
-at. The wizard must have rendered every `{{ name }}` and re-pinned each
+<ogrl-dir> is the wizard's output (or ogrl/ itself for a dry run): org/ holds
+every object and the policy/ and procedure/ documents those objects point at via
+root-relative resource.uri. The wizard must have rendered every `{{ name }}` and re-pinned each
 document's resource.digest; this script refuses unrendered placeholders (unless
 --allow-unrendered) and any document whose bytes do not match its digest.
 

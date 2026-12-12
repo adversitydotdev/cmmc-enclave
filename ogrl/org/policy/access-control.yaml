@@ -25,7 +25,7 @@ resource:
     algorithm: sha-256
     value: "67e9760206640da47944c63df9bc6656f3fd3cce96ecc79186f948f3d73f9520"
   media_type: text/markdown
-  uri: ../policy/access-control.md
+  uri: policy/access-control.md
 review_interval: annual
 status: draft
 version: "0.1"

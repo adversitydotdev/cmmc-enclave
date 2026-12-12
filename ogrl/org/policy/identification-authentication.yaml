@@ -17,7 +17,7 @@ resource:
     algorithm: sha-256
     value: d8c46b787f4aad7c790ca836e8f2edd32629461f97e1f3d828e1c3b15e44760b
   media_type: text/markdown
-  uri: ../policy/identification-authentication.md
+  uri: policy/identification-authentication.md
 review_interval: annual
 status: draft
 version: "0.1"

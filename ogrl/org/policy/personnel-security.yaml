@@ -14,7 +14,7 @@ resource:
     algorithm: sha-256
     value: "30aaa543b2b93767ff6baf0bc0fbdd1de7f4f6569c67e62d313627915aaefd5f"
   media_type: text/markdown
-  uri: ../policy/personnel-security.md
+  uri: policy/personnel-security.md
 review_interval: annual
 status: draft
 version: "0.1"

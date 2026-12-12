@@ -15,5 +15,5 @@ resource:
     algorithm: sha-256
     value: fddaf20df2353ce5e4db775b1d357393c3d346c90362fd79d2aadc446c090965
   media_type: text/markdown
-  uri: ../procedure/scim-token-rotation.md
+  uri: procedure/scim-token-rotation.md
 status: draft

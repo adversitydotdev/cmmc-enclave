@@ -17,7 +17,7 @@ resource:
     algorithm: sha-256
     value: "13049dd0db34d8f8032396cf2048b29f958c4f51070ad8f6f38d14dd194d2e3a"
   media_type: text/markdown
-  uri: ../policy/physical-protection.md
+  uri: policy/physical-protection.md
 review_interval: annual
 status: draft
 version: "0.1"

@@ -17,7 +17,7 @@ resource:
     algorithm: sha-256
     value: d4174f5949c8747bc3c6690ed5a9c84e0656d8fa919118f2d50f3ba9797ff168
   media_type: text/markdown
-  uri: ../policy/media-protection.md
+  uri: policy/media-protection.md
 review_interval: annual
 status: draft
 version: "0.1"

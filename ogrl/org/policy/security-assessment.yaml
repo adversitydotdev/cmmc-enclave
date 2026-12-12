@@ -16,7 +16,7 @@ resource:
     algorithm: sha-256
     value: "8b9ed3cd3c4771b36825a0055effbde7da6fdda6204ec65fe60a273060389cf2"
   media_type: text/markdown
-  uri: ../policy/security-assessment.md
+  uri: policy/security-assessment.md
 review_interval: annual
 status: draft
 version: "0.1"

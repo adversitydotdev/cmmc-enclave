@@ -14,7 +14,7 @@ resource:
     algorithm: sha-256
     value: "74081e7e4c8728b9027a8b30a05fb521f32eff6a45ff1250afd97b188622ec7c"
   media_type: text/markdown
-  uri: ../policy/awareness-training.md
+  uri: policy/awareness-training.md
 review_interval: annual
 status: draft
 version: "0.1"

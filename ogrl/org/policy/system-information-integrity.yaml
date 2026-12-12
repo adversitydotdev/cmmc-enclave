@@ -15,7 +15,7 @@ resource:
     algorithm: sha-256
     value: c4661b5e4bd03f799afc2ac6f5adb3b705e6b99f3433ca494bf92a3a0ea547af
   media_type: text/markdown
-  uri: ../policy/system-information-integrity.md
+  uri: policy/system-information-integrity.md
 review_interval: annual
 status: draft
 version: "0.1"

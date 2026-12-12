@@ -4,7 +4,7 @@
 Usage: scripts/build-wizard [--check] [--version LABEL]
 
 Inlines, deterministically (sorted keys, no timestamps):
-  - ogrl/org/**/*.yaml, ogrl/policy/*.md, ogrl/procedure/*.md, ogrl/parameters.yaml
+  - ogrl/org/**/*.yaml, ogrl/org/policy/*.md, ogrl/org/procedure/*.md, ogrl/parameters.yaml
   - wizard/questions.json
   - the variable names (and whether each is required) declared by
     terraform/stacks/{org,baseline,workspace}/*.tf
@@ -49,7 +49,7 @@ def collect_files():
     for path in sorted(ogrl.glob("org/**/*.yaml")):
         files[path.relative_to(ogrl).as_posix()] = read(path)
     for sub in ("policy", "procedure"):
-        for path in sorted((ogrl / sub).glob("*.md")):
+        for path in sorted((ogrl / "org" / sub).glob("*.md")):
             files[path.relative_to(ogrl).as_posix()] = read(path)
     files["parameters.yaml"] = read(ogrl / "parameters.yaml")
     bundle = ogrl / "org" / "bundle.yaml"

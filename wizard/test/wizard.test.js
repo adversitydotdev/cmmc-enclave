@@ -124,7 +124,7 @@ test("rendering leaves no {{ and every file is present", async () => {
   const files = await core.buildFiles(ok({}));
   for (const [name, text] of Object.entries(files)) assert.ok(!text.includes("{{"), `${name} has {{`);
   assert.ok(files["ogrl/parameters.yaml"]);
-  assert.ok(files["ogrl/policy/access-control.md"]);
+  assert.ok(files["ogrl/org/policy/access-control.md"]);
   assert.match(files["ogrl/org/system/enclave.yaml"], /Acme Defense, LLC CUI enclave/);
   assert.match(files["ogrl/org/system/enclave.yaml"], /acme-defense\.com/);
 });
