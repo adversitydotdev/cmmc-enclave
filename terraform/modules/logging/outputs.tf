@@ -45,3 +45,8 @@ output "fathom_log_destination_arn" {
   description = "CloudWatch Logs destination for Fathom application and RDS logs from grc."
   value       = aws_cloudwatch_log_destination.fathom.arn
 }
+
+output "grc_log_destination_arn" {
+  description = "Cross-account CloudWatch log destination for grc subscriptions (Resolver query logs, #61)."
+  value       = aws_cloudwatch_log_destination.grc.arn
+}

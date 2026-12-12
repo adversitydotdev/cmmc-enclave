@@ -127,6 +127,7 @@ Fathom already ships a CloudFormation template (`fathom/deploy/aws/template.yaml
 
 - Run in Terraform (wrap the stack or port it) in the `grc` account. It's a Security Protection Asset, so it's in assessment scope and we build it to address all 110 requirements (D6).
 - Sit behind Identity Center or Workspace SSO, with FIPS endpoints, KMS keys from the enclave, and logs into the log archive. No public task IPs, a CMK on the bucket, partition-aware ARNs, and the AI assistant off by default.
+- Restrict egress destinations with Route 53 Resolver DNS Firewall on the grc VPC (ALERT by default; BLOCK opt-in). Allow lists come from integration manifest `egress` fields and tfvars. See `docs/runbook/fathom.md`.
 - Boot with the pinned ogrl-library release, the `baseline--ogrl-cmmc-l2` baseline, and an enclave bundle: one `system`, `component`s for AWS, Workspace, Fathom, and endpoints, `party` objects for AWS and Google with their FedRAMP authorizations, and an `implementation` per control.
 - Run tests: the AWS read-only integration (`fathom-aws`) plus a new Workspace integration that reads the Policy and Reports APIs.
 
